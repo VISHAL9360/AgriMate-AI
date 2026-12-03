@@ -1,0 +1,3113 @@
+{
+  "schema_version": "1.0.0",
+  "total_conditions": 73,
+  "categories_included": [
+    "bacterial_disease",
+    "fungal_disease",
+    "oomycete_disease",
+    "phytoplasma_disease",
+    "viral_disease"
+  ],
+  "conditions": [
+    {
+      "condition_id": "rice_blast",
+      "condition_name": "Rice Blast",
+      "scientific_name": "Magnaporthe oryzae",
+      "causal_organism": "Magnaporthe oryzae (syn. Pyricularia oryzae) — Ascomycete fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "leaf",
+        "node",
+        "panicle_neck"
+      ],
+      "visible_symptoms": [
+        "Spindle-shaped or diamond-shaped lesions with white-to-gray centers and dark brown borders",
+        "Blackened stem nodes that break easily",
+        "Neck blast causing chaffy/whitehead panicles"
+      ],
+      "similar_looking_conditions": [
+        "Rice Brown Spot (oval brown spots without gray diamond centers)",
+        "Sheath Blight"
+      ],
+      "diagnostic_limitations": [
+        "Leaf-only photos miss nodal and neck blast unless stem/panicle photos are also captured"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Karnataka",
+        "Kerala",
+        "West Bengal",
+        "Odisha",
+        "Punjab"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Tamil Nadu Samba",
+        "Tamil Nadu Thaladi"
+      ],
+      "growth_stage_relevance": [
+        "nursery_seedling",
+        "tillering",
+        "heading_flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_bacterial_leaf_blight",
+      "condition_name": "Bacterial Leaf Blight (BLB)",
+      "scientific_name": "Xanthomonas oryzae pv. oryzae",
+      "causal_organism": "Xanthomonas oryzae pv. oryzae — Gram-negative bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "leaf",
+        "whole_plant_kresek"
+      ],
+      "visible_symptoms": [
+        "Water-soaked wavy stripes starting from leaf tips/margins turning yellow-white and drying",
+        "Milky or opaque bacterial ooze droplets in early morning humidity",
+        "Systemic wilting ('Kresek') in seedlings"
+      ],
+      "similar_looking_conditions": [
+        "Nitrogen deficiency yellowing",
+        "Rice Tungro virus",
+        "Herbicide leaf burn"
+      ],
+      "diagnostic_limitations": [
+        "Requires morning bacterial ooze check or cut-leaf ooze test in clear water to confirm against nutrient/viral yellowing"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Punjab",
+        "Haryana",
+        "Andhra Pradesh",
+        "Uttar Pradesh",
+        "West Bengal"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Tamil Nadu Samba"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "panicle_initiation",
+        "booting"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "ICAR-NIBSM",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_sheath_blight",
+      "condition_name": "Sheath Blight",
+      "scientific_name": "Rhizoctonia solani",
+      "causal_organism": "Rhizoctonia solani — Soil-borne fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "leaf_sheath",
+        "leaf",
+        "stem"
+      ],
+      "visible_symptoms": [
+        "Oval or irregular greenish-gray lesions near waterline on leaf sheaths",
+        "Lesions coalesce into bleached bands with dark brown irregular borders ('cobra-skin' pattern)"
+      ],
+      "similar_looking_conditions": [
+        "Sheath Rot",
+        "Stem Rot"
+      ],
+      "diagnostic_limitations": [
+        "Close-up of upper leaf alone misses sheath lesions near the waterline; lower stem/sheath photo required"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Haryana",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "West Bengal",
+        "Kerala"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Tamil Nadu Kuruvai",
+        "Tamil Nadu Samba"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "booting"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_brown_spot",
+      "condition_name": "Brown Spot",
+      "scientific_name": "Bipolaris oryzae",
+      "causal_organism": "Bipolaris oryzae (syn. Helminthosporium oryzae) — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "leaf",
+        "grain"
+      ],
+      "visible_symptoms": [
+        "Numerous small circular-to-oval dark brown spots with light yellow halos on leaves",
+        "Black/brown discoloration on glumes"
+      ],
+      "similar_looking_conditions": [
+        "Rice Blast",
+        "Zinc/Potassium deficiency spotting"
+      ],
+      "diagnostic_limitations": [
+        "Often co-occurs with poor soil fertility/nutrient deficiency; check soil nutrition context"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "West Bengal",
+        "Odisha",
+        "Bihar",
+        "Tamil Nadu",
+        "Uttar Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "heading_flowering",
+        "milk_dough"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_false_smut",
+      "condition_name": "False Smut",
+      "scientific_name": "Ustilaginoidea virens",
+      "causal_organism": "Ustilaginoidea virens — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "panicle",
+        "grain"
+      ],
+      "visible_symptoms": [
+        "Individual spikelets transformed into large velvety yellow-orange then dark green/black spore balls"
+      ],
+      "similar_looking_conditions": [
+        "Kernel smut (smaller black dusty grains without large velvety balls)"
+      ],
+      "diagnostic_limitations": [
+        "Panicle-only symptom; cannot be diagnosed from leaf photographs"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Haryana",
+        "Tamil Nadu",
+        "Uttar Pradesh",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Tamil Nadu Samba"
+      ],
+      "growth_stage_relevance": [
+        "heading_flowering",
+        "milk_dough"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_sheath_rot",
+      "condition_name": "Sheath Rot",
+      "scientific_name": "Sarocladium oryzae",
+      "causal_organism": "Sarocladium oryzae — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "boot_leaf_sheath",
+        "panicle"
+      ],
+      "visible_symptoms": [
+        "Oblong or irregular brown-to-grayish lesions on uppermost boot leaf sheath",
+        "Partial or failed panicle emergence with whitish powdery fungal growth inside sheath"
+      ],
+      "similar_looking_conditions": [
+        "Sheath Blight",
+        "Stem borer deadheart/whitehead"
+      ],
+      "diagnostic_limitations": [
+        "Requires boot-sheath photograph and inspection for stem-borer/mite co-damage"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Kerala",
+        "West Bengal"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Tamil Nadu Samba",
+        "Tamil Nadu Thaladi"
+      ],
+      "growth_stage_relevance": [
+        "booting",
+        "heading_flowering"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-IIRR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_tungro",
+      "condition_name": "Rice Tungro Disease",
+      "scientific_name": "Rice tungro bacilliform & spherical viruses",
+      "causal_organism": "RTBV + RTSV viral complex (vectored by Nephotettix green leafhopper)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Yellow-to-orange leaf discoloration starting from leaf tips",
+        "Marked stunting, reduced tillering, twisted young leaves"
+      ],
+      "similar_looking_conditions": [
+        "Nitrogen deficiency",
+        "Zinc deficiency (Khaira)",
+        "Iron toxicity"
+      ],
+      "diagnostic_limitations": [
+        "Leaf yellowing mimics nutrient deficiencies; requires whole-plant stunting check and green leafhopper presence"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "West Bengal",
+        "Odisha",
+        "Kerala"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Tamil Nadu Kuruvai",
+        "Tamil Nadu Samba"
+      ],
+      "growth_stage_relevance": [
+        "nursery_seedling",
+        "tillering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_early_blight",
+      "condition_name": "Tomato Early Blight",
+      "scientific_name": "Alternaria solani",
+      "causal_organism": "Alternaria solani / A. alternata — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Dark brown circular spots with concentric 'bullseye' target rings on older lower leaves",
+        "Yellow halo around lesions leading to defoliation"
+      ],
+      "similar_looking_conditions": [
+        "Septoria Leaf Spot (smaller spots with gray centers, no concentric rings)",
+        "Bacterial Spot",
+        "Late Blight"
+      ],
+      "diagnostic_limitations": [
+        "Blurry close-ups obscure concentric ring details needed to separate from Septoria leaf spot"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Madhya Pradesh",
+        "Gujarat"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_late_blight",
+      "condition_name": "Tomato Late Blight",
+      "scientific_name": "Phytophthora infestans",
+      "causal_organism": "Phytophthora infestans — Oomycete",
+      "condition_category": "oomycete_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Large water-soaked pale-green to dark brown/black irregular lesions on leaves and stems",
+        "White cottony sporangial growth on underside in cool wet mornings"
+      ],
+      "similar_looking_conditions": [
+        "Tomato Early Blight",
+        "Bacterial speck/spot"
+      ],
+      "diagnostic_limitations": [
+        "Requires leaf underside and cool/humid weather confirmation; rapidly destructive"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Maharashtra",
+        "Himachal Pradesh",
+        "Tamil Nadu (Hills)",
+        "Odisha"
+      ],
+      "relevant_seasons": [
+        "Rabi",
+        "Cool Humid Monsoon"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_bacterial_spot",
+      "condition_name": "Tomato Bacterial Spot",
+      "scientific_name": "Xanthomonas spp.",
+      "causal_organism": "Xanthomonas perforans / X. vesicatoria — Bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Small water-soaked greasy dark brown/black spots on leaves and scabby raised spots on green fruits"
+      ],
+      "similar_looking_conditions": [
+        "Septoria leaf spot",
+        "Early blight"
+      ],
+      "diagnostic_limitations": [
+        "Often confused with fungal leaf spots without magnification or fruit-scab photos"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Maharashtra",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Monsoon"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_bacterial_wilt",
+      "condition_name": "Tomato Bacterial Wilt",
+      "scientific_name": "Ralstonia solanacearum",
+      "causal_organism": "Ralstonia solanacearum — Soil-borne bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "stem",
+        "vascular_system",
+        "root",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Sudden green wilting of entire plant without prior leaf yellowing",
+        "Milky bacterial ooze strands when cut stem is suspended in clear water"
+      ],
+      "similar_looking_conditions": [
+        "Fusarium Wilt (gradual lower-leaf yellowing)",
+        "Drought wilting",
+        "Root-knot nematode"
+      ],
+      "diagnostic_limitations": [
+        "CANNOT be diagnosed from a single leaf photo; requires whole-plant photo + stem cut ooze test / expert diagnosis"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Kerala",
+        "Karnataka",
+        "Tamil Nadu",
+        "Odisha",
+        "West Bengal",
+        "Assam"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_leaf_mold",
+      "condition_name": "Tomato Leaf Mold",
+      "scientific_name": "Passalora fulva",
+      "causal_organism": "Passalora fulva (syn. Fulvia fulva) — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Pale green/yellowish diffuse spots on upper leaf surface",
+        "Olive-green to purplish velvety mold patches on leaf underside"
+      ],
+      "similar_looking_conditions": [
+        "Powdery mildew",
+        "Early blight"
+      ],
+      "diagnostic_limitations": [
+        "Requires photo of leaf underside to distinguish clearly"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Maharashtra",
+        "Himachal Pradesh",
+        "Polyhouse clusters"
+      ],
+      "relevant_seasons": [
+        "Humid Monsoon",
+        "Protected Cultivation"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_septoria_leaf_spot",
+      "condition_name": "Tomato Septoria Leaf Spot",
+      "scientific_name": "Septoria lycopersici",
+      "causal_organism": "Septoria lycopersici — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Numerous small circular spots (2–5 mm) with dark brown borders and pale tan/gray centers bearing tiny black pycnidia specks"
+      ],
+      "similar_looking_conditions": [
+        "Tomato Early Blight",
+        "Tomato Bacterial Spot"
+      ],
+      "diagnostic_limitations": [
+        "Frequently confused with early blight when image sharpness is low"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Karnataka",
+        "Madhya Pradesh",
+        "Himachal Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Humid Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_yellow_leaf_curl_virus",
+      "condition_name": "Tomato Yellow Leaf Curl Virus (TYLCV / ToLCV)",
+      "scientific_name": "Begomovirus (ToLCNDV / TYLCV)",
+      "causal_organism": "Tomato leaf curl Begomovirus (vectored by Bemisia tabaci whitefly)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf",
+        "shoot",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Severe upward cupping/curling of leaves",
+        "Interveinal yellowing, thickened brittle leaves, stunted bushy plant"
+      ],
+      "similar_looking_conditions": [
+        "Mite/thrips curling",
+        "Herbicide drift",
+        "Phosphorus/Magnesium stress"
+      ],
+      "diagnostic_limitations": [
+        "Check leaf underside for whiteflies/mites and examine whole-plant stunting"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Maharashtra",
+        "Uttar Pradesh",
+        "Gujarat"
+      ],
+      "relevant_seasons": [
+        "Zaid",
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "nursery_seedling",
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_mosaic_disease",
+      "condition_name": "Tomato Mosaic Disease",
+      "scientific_name": "Tomato mosaic virus (ToMV)",
+      "causal_organism": "Tobamovirus (ToMV / TMV)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Alternating light and dark green mottling/mosaic on leaves",
+        "Fern-leaf narrowing and uneven fruit ripening"
+      ],
+      "similar_looking_conditions": [
+        "Nutrient chlorosis",
+        "Herbicide injury"
+      ],
+      "diagnostic_limitations": [
+        "Confirmed via ELISA/PCR or expert field inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "All Tomato-Growing Regions"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_fusarium_wilt",
+      "condition_name": "Tomato Fusarium Wilt",
+      "scientific_name": "Fusarium oxysporum f. sp. lycopersici",
+      "causal_organism": "Fusarium oxysporum f. sp. lycopersici — Soil-borne fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "vascular_system",
+        "root",
+        "stem",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Yellowing and wilting starting on older lower leaves, often one-sided on plant",
+        "Dark brown vascular discoloration inside split stem"
+      ],
+      "similar_looking_conditions": [
+        "Tomato Bacterial Wilt",
+        "Root-knot nematode"
+      ],
+      "diagnostic_limitations": [
+        "CANNOT be confirmed from leaf photo alone; requires stem-section vascular check and field inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu",
+        "Uttar Pradesh"
+      ],
+      "relevant_seasons": [
+        "Zaid",
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "fruit_set"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "tomato_anthracnose",
+      "condition_name": "Tomato Anthracnose",
+      "scientific_name": "Colletotrichum coccodes",
+      "causal_organism": "Colletotrichum spp. — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Tomato",
+      "affected_plant_parts": [
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Small circular sunken water-soaked lesions on ripening fruits turning dark with concentric spore rings"
+      ],
+      "similar_looking_conditions": [
+        "Blossom-end rot (leathery flat brown patch at blossom end)",
+        "Early blight fruit rot"
+      ],
+      "diagnostic_limitations": [
+        "Fruit disease; cannot be diagnosed from leaf images"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Humid Harvest"
+      ],
+      "growth_stage_relevance": [
+        "fruit_set",
+        "ripening"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_anthracnose_dieback",
+      "condition_name": "Chilli Anthracnose / Die-Back & Fruit Rot",
+      "scientific_name": "Colletotrichum capsici",
+      "causal_organism": "Colletotrichum capsici (syn. C. truncatum) — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "fruit",
+        "twig",
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Sunken dark circular lesions with concentric acervuli rings on ripening pods",
+        "Tip drying downwards on twigs (die-back)"
+      ],
+      "similar_looking_conditions": [
+        "Sunscald on fruit",
+        "Phytophthora fruit rot"
+      ],
+      "diagnostic_limitations": [
+        "Requires fruit/twig photos; leaf photo alone cannot confirm fruit rot"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Andhra Pradesh",
+        "Telangana",
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "green_fruit",
+        "red_ripening"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_powdery_mildew",
+      "condition_name": "Chilli Powdery Mildew",
+      "scientific_name": "Leveillula taurica",
+      "causal_organism": "Leveillula taurica — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "White powdery patches primarily on lower leaf surfaces",
+        "Yellow blotches on upper surface followed by heavy leaf drop"
+      ],
+      "similar_looking_conditions": [
+        "Mite yellowing",
+        "Cercospora leaf spot"
+      ],
+      "diagnostic_limitations": [
+        "Requires underside leaf photograph because early mycelia appear underneath"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Rabi",
+        "Dry Cool Nights"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "green_fruit"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_leaf_curl_virus",
+      "condition_name": "Chilli Leaf Curl Virus",
+      "scientific_name": "Chilli leaf curl Begomovirus",
+      "causal_organism": "Chilli leaf curl Begomovirus (whitefly-vectored; often co-occurs with thrips/mites)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "leaf",
+        "shoot",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Severe upward or downward leaf curling, puckering, vein thickening, stunted rosette shoots"
+      ],
+      "similar_looking_conditions": [
+        "Chilli Thrips damage (upward boat-shaped curl)",
+        "Broad Mite damage (downward spoon curl)"
+      ],
+      "diagnostic_limitations": [
+        "Thrips and mite pest damage produce very similar leaf curling ('murda' complex); inspect leaf undersides with lens"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Andhra Pradesh",
+        "Telangana",
+        "Karnataka",
+        "Tamil Nadu",
+        "Madhya Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Zaid",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "nursery",
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_bacterial_leaf_spot",
+      "condition_name": "Chilli Bacterial Leaf Spot",
+      "scientific_name": "Xanthomonas euvesicatoria",
+      "causal_organism": "Xanthomonas spp. — Bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Water-soaked dark brown-to-black angular spots with yellow halos that tear/drop out ('shot-hole')"
+      ],
+      "similar_looking_conditions": [
+        "Cercospora frog-eye leaf spot"
+      ],
+      "diagnostic_limitations": [
+        "Check whether spots show translucent water-soaked rims"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Andhra Pradesh",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Humid Weather"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_damping_off",
+      "condition_name": "Chilli Damping-Off",
+      "scientific_name": "Pythium aphanidermatum",
+      "causal_organism": "Pythium spp. / Rhizoctonia solani",
+      "condition_category": "oomycete_disease",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "stem_collar",
+        "root",
+        "seedling"
+      ],
+      "visible_symptoms": [
+        "Water-soaked constriction at seedling collar causing toppling and death in nursery beds"
+      ],
+      "similar_looking_conditions": [
+        "Nursery waterlogging",
+        "Fertilizer salt burn"
+      ],
+      "diagnostic_limitations": [
+        "Nursery collar/root disease — requires whole seedling & collar photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "All Chilli Nursery Regions"
+      ],
+      "relevant_seasons": [
+        "Nursery / Monsoon"
+      ],
+      "growth_stage_relevance": [
+        "nursery"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_phytophthora_blight",
+      "condition_name": "Chilli Phytophthora Blight / Root Rot",
+      "scientific_name": "Phytophthora capsici",
+      "causal_organism": "Phytophthora capsici — Oomycete",
+      "condition_category": "oomycete_disease",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "collar",
+        "root",
+        "stem",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Dark water-soaked stem/collar girdle leading to sudden plant wilt and soft fruit rot"
+      ],
+      "similar_looking_conditions": [
+        "Bacterial wilt",
+        "Fusarium wilt"
+      ],
+      "diagnostic_limitations": [
+        "Requires collar/stem/root inspection; cannot diagnose from leaf alone"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Maharashtra",
+        "Kerala"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Heavy Rainfall"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "green_fruit"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_bacterial_blight",
+      "condition_name": "Cotton Bacterial Blight (Angular Leaf Spot / Black Arm)",
+      "scientific_name": "Xanthomonas citri pv. malvacearum",
+      "causal_organism": "Xanthomonas citri pv. malvacearum — Bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "boll"
+      ],
+      "visible_symptoms": [
+        "Water-soaked angular spots bounded by leaf veins turning dark brown/black",
+        "Black sunken stem lesions ('black arm') and boll rot"
+      ],
+      "similar_looking_conditions": [
+        "Alternaria leaf spot",
+        "Cercospora leaf spot"
+      ],
+      "diagnostic_limitations": [
+        "Inspect angular vein-bounded borders vs circular concentric rings"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Gujarat",
+        "Telangana",
+        "Andhra Pradesh",
+        "Punjab",
+        "Haryana"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Monsoon"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "squaring",
+        "boll_formation"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_alternaria_leaf_spot",
+      "condition_name": "Cotton Alternaria Leaf Spot",
+      "scientific_name": "Alternaria macrospora",
+      "causal_organism": "Alternaria macrospora / A. alternata — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Circular to irregular brown lesions with concentric rings and cracked dry centers"
+      ],
+      "similar_looking_conditions": [
+        "Cotton Bacterial Blight",
+        "Myrothecium leaf spot",
+        "Grey mildew"
+      ],
+      "diagnostic_limitations": [
+        "Check for circular concentric pattern vs angular vein-limited bacterial spots"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Gujarat",
+        "Tamil Nadu",
+        "Karnataka",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi Irrigated"
+      ],
+      "growth_stage_relevance": [
+        "squaring",
+        "flowering",
+        "boll_formation"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_grey_mildew",
+      "condition_name": "Cotton Grey Mildew (Areolate Mildew / Dahiya)",
+      "scientific_name": "Ramularia areola",
+      "causal_organism": "Ramularia areola — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Irregular angular pale-green areas on upper leaf surface with white frosty powdery growth on underside"
+      ],
+      "similar_looking_conditions": [
+        "Bacterial blight early stage",
+        "Powdery mildew"
+      ],
+      "diagnostic_limitations": [
+        "Requires underside leaf photograph to confirm frosty white spore layer"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra (Vidarbha)",
+        "Telangana",
+        "Andhra Pradesh",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Late Kharif",
+        "Cool Humid Mornings"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "boll_formation"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_fusarium_wilt",
+      "condition_name": "Cotton Fusarium Wilt",
+      "scientific_name": "Fusarium oxysporum f. sp. vasinfectum",
+      "causal_organism": "Fusarium oxysporum f. sp. vasinfectum — Soil-borne fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "vascular_system",
+        "root",
+        "stem",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Yellowing and browning along leaf margins followed by plant wilting",
+        "Dark brown ring inside cut main stem"
+      ],
+      "similar_looking_conditions": [
+        "Verticillium wilt",
+        "Root rot (Rhizoctonia)"
+      ],
+      "diagnostic_limitations": [
+        "Root/vascular wilt — CANNOT be diagnosed from a leaf photo alone; requires stem cut & root check"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Gujarat",
+        "Madhya Pradesh",
+        "Karnataka"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "squaring",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_verticillium_wilt",
+      "condition_name": "Cotton Verticillium Wilt",
+      "scientific_name": "Verticillium dahliae",
+      "causal_organism": "Verticillium dahliae — Soil-borne fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "vascular_system",
+        "leaf",
+        "stem"
+      ],
+      "visible_symptoms": [
+        "Interveinal chlorotic mottling ('tiger-stripe' effect) on leaves and pinkish-brown vascular streaking"
+      ],
+      "similar_looking_conditions": [
+        "Fusarium wilt",
+        "Magnesium deficiency",
+        "Potassium deficiency"
+      ],
+      "diagnostic_limitations": [
+        "Vascular disease — requires stem cross-section and field observation"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Karnataka"
+      ],
+      "relevant_seasons": [
+        "Winter Irrigated Cotton"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "boll_formation"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_leaf_curl_disease",
+      "condition_name": "Cotton Leaf Curl Disease (CLCuD)",
+      "scientific_name": "Cotton leaf curl Begomovirus",
+      "causal_organism": "Begomovirus complex (vectored by Bemisia tabaci whitefly)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "leaf",
+        "shoot",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Upward or downward leaf curling, vein swelling/enations (cup-like outgrowths on leaf underside), stunted plants"
+      ],
+      "similar_looking_conditions": [
+        "2,4-D herbicide drift",
+        "Jassid/Thrips cupping"
+      ],
+      "diagnostic_limitations": [
+        "Requires leaf-underside enation check and whitefly vector observation"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Haryana",
+        "Rajasthan (North Zone)"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "squaring"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR Regional Station Sirsa"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "groundnut_tikka_early_leaf_spot",
+      "condition_name": "Groundnut Tikka Early Leaf Spot",
+      "scientific_name": "Cercospora arachidicola",
+      "causal_organism": "Cercospora arachidicola — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Groundnut",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Light-to-dark brown circular spots on upper leaf surface surrounded by a distinct yellow halo"
+      ],
+      "similar_looking_conditions": [
+        "Tikka Late Leaf Spot (darker black spots mostly without yellow halo)",
+        "Rust"
+      ],
+      "diagnostic_limitations": [
+        "Check both upper and lower leaf surfaces to separate Early vs Late Tikka"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Gujarat",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Karnataka",
+        "Maharashtra",
+        "Rajasthan"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering_pegging",
+        "pod_development"
+      ],
+      "authoritative_references": [
+        "ICAR-DGR",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "groundnut_tikka_late_leaf_spot",
+      "condition_name": "Groundnut Tikka Late Leaf Spot",
+      "scientific_name": "Nothopassalora personata",
+      "causal_organism": "Nothopassalora personata (syn. Phaeoisariopsis personata) — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Groundnut",
+      "affected_plant_parts": [
+        "leaf",
+        "petiole"
+      ],
+      "visible_symptoms": [
+        "Dark brown-to-black circular spots prominent on leaf underside, usually lacking a bright yellow halo, causing heavy defoliation"
+      ],
+      "similar_looking_conditions": [
+        "Tikka Early Leaf Spot",
+        "Groundnut Rust"
+      ],
+      "diagnostic_limitations": [
+        "Often co-occurs with Groundnut Rust; inspect leaf underside"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Gujarat",
+        "Karnataka",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "pod_development",
+        "maturity"
+      ],
+      "authoritative_references": [
+        "ICAR-DGR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "groundnut_rust",
+      "condition_name": "Groundnut Rust",
+      "scientific_name": "Puccinia arachidis",
+      "causal_organism": "Puccinia arachidis — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Groundnut",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Small orange-brown powdery pustules (uredinia) erupting primarily on the lower leaf surface"
+      ],
+      "similar_looking_conditions": [
+        "Tikka Leaf Spot"
+      ],
+      "diagnostic_limitations": [
+        "Requires photo of leaf underside to see orange spore pustules clearly"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Karnataka",
+        "Gujarat",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "flowering_pegging",
+        "pod_development"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-DGR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "groundnut_stem_rot",
+      "condition_name": "Groundnut Stem Rot (Southern Blight)",
+      "scientific_name": "Sclerotium rolfsii",
+      "causal_organism": "Sclerotium rolfsii — Soil-borne fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Groundnut",
+      "affected_plant_parts": [
+        "stem_base",
+        "peg",
+        "pod",
+        "root"
+      ],
+      "visible_symptoms": [
+        "White fan-like mycelial mat and mustard-seed-like brown sclerotia at stem collar/soil line; sudden branch wilting"
+      ],
+      "similar_looking_conditions": [
+        "Collar Rot",
+        "Dry root rot"
+      ],
+      "diagnostic_limitations": [
+        "Soil-line stem/collar disease — CANNOT be diagnosed from a leaf photo; requires collar/root photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Gujarat",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "flowering_pegging",
+        "pod_development"
+      ],
+      "authoritative_references": [
+        "ICAR-DGR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "groundnut_collar_rot",
+      "condition_name": "Groundnut Collar Rot",
+      "scientific_name": "Aspergillus niger",
+      "causal_organism": "Aspergillus niger — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Groundnut",
+      "affected_plant_parts": [
+        "collar",
+        "hypocotyl",
+        "seedling"
+      ],
+      "visible_symptoms": [
+        "Seedling wilt with black sooty spore mass around the stem collar just below/above soil surface"
+      ],
+      "similar_looking_conditions": [
+        "Stem rot",
+        "White grub root damage"
+      ],
+      "diagnostic_limitations": [
+        "Soil-line collar infection — requires pulled seedling collar photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Gujarat",
+        "Rajasthan",
+        "Andhra Pradesh",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "emergence",
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-DGR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "groundnut_bud_necrosis",
+      "condition_name": "Groundnut Bud Necrosis Disease (PBND)",
+      "scientific_name": "Groundnut bud necrosis orthotospovirus",
+      "causal_organism": "GBNV (vectored by Thrips palmi)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Groundnut",
+      "affected_plant_parts": [
+        "terminal_bud",
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Chlorotic ring spots on young leaves followed by necrosis of terminal growing bud and stunted proliferation"
+      ],
+      "similar_looking_conditions": [
+        "Peanut stem necrosis",
+        "Thrips feeding scarring"
+      ],
+      "diagnostic_limitations": [
+        "Requires terminal bud + whole plant inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Andhra Pradesh",
+        "Telangana",
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering_pegging"
+      ],
+      "authoritative_references": [
+        "ICAR-DGR",
+        "ICRISAT"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_turcicum_leaf_blight",
+      "condition_name": "Maize Turcicum / Northern Corn Leaf Blight",
+      "scientific_name": "Exserohilum turcicum",
+      "causal_organism": "Exserohilum turcicum — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Long elliptical cigar-shaped gray-green to tan lesions (2.5–15 cm) running parallel to leaf margins"
+      ],
+      "similar_looking_conditions": [
+        "Maydis Leaf Blight (smaller rectangular tan lesions)"
+      ],
+      "diagnostic_limitations": [
+        "Inspect lesion length and cigar shape vs small rectangular lesions"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra",
+        "Bihar",
+        "Himachal Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "knee_high_vegetative",
+        "tasseling",
+        "silking"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_maydis_leaf_blight",
+      "condition_name": "Maize Maydis / Southern Corn Leaf Blight",
+      "scientific_name": "Bipolaris maydis",
+      "causal_organism": "Bipolaris maydis — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "leaf",
+        "husk"
+      ],
+      "visible_symptoms": [
+        "Small tan elongated/diamond lesions bounded by parallel leaf veins with brownish margins"
+      ],
+      "similar_looking_conditions": [
+        "Turcicum Leaf Blight",
+        "Curvularia leaf spot"
+      ],
+      "diagnostic_limitations": [
+        "Requires sharp close-up to distinguish vein-limited lesions"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Uttar Pradesh",
+        "Bihar",
+        "Punjab",
+        "Madhya Pradesh",
+        "Rajasthan"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "knee_high_vegetative",
+        "tasseling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_common_rust",
+      "condition_name": "Maize Common Rust",
+      "scientific_name": "Puccinia sorghi",
+      "causal_organism": "Puccinia sorghi — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Elongated cinnamon-brown powdery pustules scattered on both upper and lower leaf surfaces"
+      ],
+      "similar_looking_conditions": [
+        "Southern Rust (smaller bright orange pustules mainly on upper leaf surface)"
+      ],
+      "diagnostic_limitations": [
+        "Inspect upper vs lower surface pustule distribution"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Bihar",
+        "Himachal Pradesh",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Rabi",
+        "Cool Kharif"
+      ],
+      "growth_stage_relevance": [
+        "knee_high_vegetative",
+        "tasseling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_southern_rust",
+      "condition_name": "Maize Southern Rust (Polysora Rust)",
+      "scientific_name": "Puccinia polysora",
+      "causal_organism": "Puccinia polysora — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "leaf",
+        "sheath"
+      ],
+      "visible_symptoms": [
+        "Dense circular bright orange-tan pustules mostly on upper leaf surface"
+      ],
+      "similar_looking_conditions": [
+        "Common Rust"
+      ],
+      "diagnostic_limitations": [
+        "Microscopic spore comparison often needed for strict species differentiation"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Warm Humid Kharif"
+      ],
+      "growth_stage_relevance": [
+        "tasseling",
+        "silking"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_downy_mildew",
+      "condition_name": "Maize Sorghum/Rajasthan Downy Mildew",
+      "scientific_name": "Peronosclerospora spp.",
+      "causal_organism": "Peronosclerospora sorghi / P. heteropogoni — Oomycete",
+      "condition_category": "oomycete_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "leaf",
+        "tassel",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Chlorotic yellow streaking starting from leaf base ('half-leaf symptom'), white downy growth on underside at dawn, malformed 'crazy top' tassels"
+      ],
+      "similar_looking_conditions": [
+        "Maize streak/mosaic virus",
+        "Nitrogen/Iron chlorosis"
+      ],
+      "diagnostic_limitations": [
+        "Requires dawn underside downy check + whole plant growth inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Karnataka",
+        "Rajasthan",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "knee_high_vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_streak_virus",
+      "condition_name": "Maize Streak / Mosaic Virus",
+      "scientific_name": "Maize stripe / mosaic virus",
+      "causal_organism": "Viral complex (Maize dwarf mosaic / Maize stripe tenuivirus)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Broken pale chlorotic streaks parallel to leaf veins and plant stunting"
+      ],
+      "similar_looking_conditions": [
+        "Downy mildew",
+        "Zinc/Iron deficiency"
+      ],
+      "diagnostic_limitations": [
+        "Laboratory ELISA/PCR needed to verify exact virus species"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "knee_high_vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_post_flowering_stalk_rot",
+      "condition_name": "Maize Post-Flowering Stalk Rot (PFSR)",
+      "scientific_name": "Fusarium verticillioides / Macrophomina phaseolina",
+      "causal_organism": "Fusarium / Macrophomina complex — Fungi",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "stalk",
+        "root",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Premature drying, spongy hollow lower internodes, shredded pink/black pith, stalk lodging"
+      ],
+      "similar_looking_conditions": [
+        "Drought senescence",
+        "Stem borer tunneling"
+      ],
+      "diagnostic_limitations": [
+        "Internal stalk disease — CANNOT be diagnosed from leaf images; requires split-stalk photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Rajasthan",
+        "Bihar"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "milk_dough",
+        "maturity"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "banana_sigatoka_leaf_spot",
+      "condition_name": "Banana Sigatoka Leaf Spot (Yellow/Black)",
+      "scientific_name": "Pseudocercospora musae / P. fijiensis",
+      "causal_organism": "Pseudocercospora musae / P. fijiensis — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Banana",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Minute yellow streaks running parallel to veins expanding into brown/black necrotic patches with yellow halos, drying whole leaves"
+      ],
+      "similar_looking_conditions": [
+        "Cordana leaf spot",
+        "Potassium deficiency marginal scorch"
+      ],
+      "diagnostic_limitations": [
+        "Yellow vs Black Sigatoka separation needs symptom progression/microscopy"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Kerala",
+        "Maharashtra",
+        "Gujarat",
+        "Karnataka",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Monsoon",
+        "Winter Dew"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "shooting_flowering",
+        "bunch_development"
+      ],
+      "authoritative_references": [
+        "ICAR-NRCB",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "banana_panama_fusarium_wilt",
+      "condition_name": "Banana Panama Disease (Fusarium Wilt)",
+      "scientific_name": "Fusarium oxysporum f. sp. cubense",
+      "causal_organism": "Fusarium oxysporum f. sp. cubense (Foc Race 1 / TR4) — Soil-borne fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Banana",
+      "affected_plant_parts": [
+        "pseudostem",
+        "corm",
+        "vascular_system",
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Yellowing progressing inward from oldest leaf margins, petiole buckling ('skirt' of dead leaves), longitudinal pseudostem splitting, reddish-brown vascular discoloration in cut corm"
+      ],
+      "similar_looking_conditions": [
+        "Banana Bacterial Wilt (Moko/Erwinia)",
+        "Severe drought stress"
+      ],
+      "diagnostic_limitations": [
+        "CANNOT be confirmed from leaf photo alone; requires pseudostem/corm cross-section and field inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Bihar",
+        "Uttar Pradesh",
+        "Gujarat",
+        "Maharashtra",
+        "Kerala"
+      ],
+      "relevant_seasons": [
+        "Perennial / Year-round"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "shooting_flowering",
+        "bunch_development"
+      ],
+      "authoritative_references": [
+        "ICAR-NRCB",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "banana_bacterial_wilt",
+      "condition_name": "Banana Bacterial Wilt / Soft Rot",
+      "scientific_name": "Ralstonia solanacearum / Pectobacterium spp.",
+      "causal_organism": "Bacterial vascular/corm soft rot pathogens",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Banana",
+      "affected_plant_parts": [
+        "pseudostem",
+        "corm",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Yellowing and collapse of young leaves, foul-smelling watery pseudostem/corm rot, bacterial ooze"
+      ],
+      "similar_looking_conditions": [
+        "Panama Fusarium Wilt"
+      ],
+      "diagnostic_limitations": [
+        "Internal pseudostem/corm disease — requires stem/corm cut inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Kerala",
+        "Maharashtra",
+        "Karnataka"
+      ],
+      "relevant_seasons": [
+        "Warm Humid / Waterlogged"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "shooting_flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-NRCB",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "banana_bunchy_top_virus",
+      "condition_name": "Banana Bunchy Top Virus (BBTV)",
+      "scientific_name": "Banana bunchy top babuvirus",
+      "causal_organism": "BBTV (vectored by Pentalonia nigronervosa banana aphid)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Banana",
+      "affected_plant_parts": [
+        "leaf",
+        "crown",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Dark green broken 'Morse-code' streaks along petioles and veins, narrow erect brittle leaves bunched in a rosette at top"
+      ],
+      "similar_looking_conditions": [
+        "Infectious chlorosis (CMV)",
+        "Severe zinc/boron deficiency"
+      ],
+      "diagnostic_limitations": [
+        "Requires close-up of petiole Morse-code streaks + whole-plant crown photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Kerala",
+        "Maharashtra",
+        "Karnataka",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Perennial / Year-round"
+      ],
+      "growth_stage_relevance": [
+        "planting_sucker",
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-NRCB",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "sugarcane_red_rot",
+      "condition_name": "Sugarcane Red Rot",
+      "scientific_name": "Colletotrichum falcatum",
+      "causal_organism": "Colletotrichum falcatum — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Sugarcane",
+      "affected_plant_parts": [
+        "stalk_pith",
+        "leaf_midrib",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Drooping/yellowing of 3rd–4th spindle leaves, reddish internal pith with horizontal white patches and sour alcoholic smell when stalk is split"
+      ],
+      "similar_looking_conditions": [
+        "Sugarcane Wilt",
+        "Drought drying"
+      ],
+      "diagnostic_limitations": [
+        "CANNOT be diagnosed from leaf photos alone; requires longitudinal split-stalk photograph & odor note"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Uttar Pradesh",
+        "Bihar",
+        "Tamil Nadu",
+        "Punjab",
+        "Haryana",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Grand Growth to Maturity"
+      ],
+      "growth_stage_relevance": [
+        "grand_growth",
+        "ripening_maturity"
+      ],
+      "authoritative_references": [
+        "ICAR-SBI",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "sugarcane_smut",
+      "condition_name": "Sugarcane Whip Smut",
+      "scientific_name": "Sporisorium scitamineum",
+      "causal_organism": "Sporisorium scitamineum — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Sugarcane",
+      "affected_plant_parts": [
+        "growing_point_whip",
+        "tiller"
+      ],
+      "visible_symptoms": [
+        "Long curved black whip-like structure coated in powdery soot spores emerging from shoot apex, grassy narrow tillers"
+      ],
+      "similar_looking_conditions": [
+        "Grassy shoot (no black whip)"
+      ],
+      "diagnostic_limitations": [
+        "Requires shoot-apex whip photograph; leaf photos alone miss the diagnostic whip"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Tamil Nadu",
+        "Karnataka",
+        "Andhra Pradesh",
+        "Uttar Pradesh"
+      ],
+      "relevant_seasons": [
+        "Hot Dry Pre-Monsoon & Ratoons"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "grand_growth"
+      ],
+      "authoritative_references": [
+        "ICAR-SBI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "sugarcane_wilt",
+      "condition_name": "Sugarcane Wilt",
+      "scientific_name": "Fusarium sacchari",
+      "causal_organism": "Fusarium sacchari / Cephalosporium sacchari — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Sugarcane",
+      "affected_plant_parts": [
+        "stalk",
+        "root"
+      ],
+      "visible_symptoms": [
+        "Crown yellowing/drying, hollow pith with diffuse muddy-red discoloration lacking white cross-bands"
+      ],
+      "similar_looking_conditions": [
+        "Red Rot",
+        "Root borer damage"
+      ],
+      "diagnostic_limitations": [
+        "Internal stalk disease; requires split-stalk inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Uttar Pradesh",
+        "Bihar",
+        "Tamil Nadu",
+        "Gujarat"
+      ],
+      "relevant_seasons": [
+        "Post-Monsoon / Maturity"
+      ],
+      "growth_stage_relevance": [
+        "grand_growth",
+        "ripening_maturity"
+      ],
+      "authoritative_references": [
+        "ICAR-SBI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "sugarcane_rust",
+      "condition_name": "Sugarcane Brown/Orange Rust",
+      "scientific_name": "Puccinia melanocephala / P. kuehnii",
+      "causal_organism": "Puccinia spp. — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Sugarcane",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Minute elongated orange-brown rust pustules on leaf undersides turning dark brown with chlorotic tips"
+      ],
+      "similar_looking_conditions": [
+        "Ring spot",
+        "Yellow leaf disease"
+      ],
+      "diagnostic_limitations": [
+        "Capture underside of leaf cleanly"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu",
+        "Uttar Pradesh"
+      ],
+      "relevant_seasons": [
+        "Cool Humid"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "grand_growth"
+      ],
+      "authoritative_references": [
+        "ICAR-SBI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "sugarcane_sett_rot",
+      "condition_name": "Sugarcane Sett Rot (Pineapple Disease)",
+      "scientific_name": "Ceratocystis paradoxa",
+      "causal_organism": "Ceratocystis paradoxa — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Sugarcane",
+      "affected_plant_parts": [
+        "planted_sett",
+        "root"
+      ],
+      "visible_symptoms": [
+        "Failure of bud germination; split planted setts show blackened hollow interior smelling like ripe pineapple"
+      ],
+      "similar_looking_conditions": [
+        "Termite sett damage",
+        "Waterlogging rot"
+      ],
+      "diagnostic_limitations": [
+        "Underground sett disease — cannot be diagnosed from aerial leaf photos"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "All Sugarcane Regions"
+      ],
+      "relevant_seasons": [
+        "Planting"
+      ],
+      "growth_stage_relevance": [
+        "germination"
+      ],
+      "authoritative_references": [
+        "ICAR-SBI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "sugarcane_grassy_shoot_disease",
+      "condition_name": "Sugarcane Grassy Shoot Disease (GSD)",
+      "scientific_name": "Sugarcane grassy shoot phytoplasma",
+      "causal_organism": "Phytoplasma (vectored by delphacid planthoppers / infected setts)",
+      "condition_category": "phytoplasma_disease",
+      "affected_crop": "Sugarcane",
+      "affected_plant_parts": [
+        "clump",
+        "tiller",
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Profuse proliferation of thin chlorotic white/pale-yellow grass-like tillers with failure to form millable canes"
+      ],
+      "similar_looking_conditions": [
+        "Severe iron deficiency",
+        "Smut tillering"
+      ],
+      "diagnostic_limitations": [
+        "Requires whole-clump photograph"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Uttar Pradesh",
+        "Tamil Nadu",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Plant & Ratoon Crops"
+      ],
+      "growth_stage_relevance": [
+        "germination",
+        "tillering"
+      ],
+      "authoritative_references": [
+        "ICAR-SBI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "brinjal_phomopsis_blight",
+      "condition_name": "Brinjal Phomopsis Blight & Fruit Rot",
+      "scientific_name": "Phomopsis vexans",
+      "causal_organism": "Phomopsis vexans — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Brinjal / Eggplant",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Circular gray-to-brown leaf spots with lighter centers, sunken pale-brown expanding fruit rot with black pycnidia"
+      ],
+      "similar_looking_conditions": [
+        "Cercospora leaf spot",
+        "Alternaria fruit spot"
+      ],
+      "diagnostic_limitations": [
+        "Fruit rot requires fruit photo alongside leaf photo"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "West Bengal",
+        "Odisha",
+        "Tamil Nadu",
+        "Maharashtra",
+        "Bihar"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Warm Humid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "fruiting_or_grain_filling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIVR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "brinjal_bacterial_wilt",
+      "condition_name": "Brinjal Bacterial Wilt",
+      "scientific_name": "Ralstonia solanacearum",
+      "causal_organism": "Ralstonia solanacearum — Bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Brinjal / Eggplant",
+      "affected_plant_parts": [
+        "vascular_system",
+        "stem",
+        "root",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Sudden green drooping and wilting of plant; milky bacterial ooze from cut stem in water"
+      ],
+      "similar_looking_conditions": [
+        "Fusarium wilt",
+        "Verticillium wilt"
+      ],
+      "diagnostic_limitations": [
+        "Vascular disease — CANNOT be confirmed from leaf photo alone; requires whole plant & stem ooze check"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Kerala",
+        "Odisha",
+        "West Bengal",
+        "Karnataka",
+        "Tamil Nadu",
+        "Assam"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIHR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "brinjal_little_leaf",
+      "condition_name": "Brinjal Little Leaf",
+      "scientific_name": "Brinjal little leaf phytoplasma",
+      "causal_organism": "Phytoplasma (vectored by Hishimonus phycitis leafhopper)",
+      "condition_category": "phytoplasma_disease",
+      "affected_crop": "Brinjal / Eggplant",
+      "affected_plant_parts": [
+        "shoot",
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Extreme reduction in leaf size, clustered bushy rosette shoots, shortened internodes, phyllody of flowers"
+      ],
+      "similar_looking_conditions": [
+        "2,4-D herbicide distortion",
+        "Viral mosaic"
+      ],
+      "diagnostic_limitations": [
+        "Requires whole-shoot / plant habit photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Maharashtra",
+        "Uttar Pradesh",
+        "West Bengal",
+        "Karnataka"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIVR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potato_early_blight",
+      "condition_name": "Potato Early Blight",
+      "scientific_name": "Alternaria solani",
+      "causal_organism": "Alternaria solani — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Potato",
+      "affected_plant_parts": [
+        "leaf",
+        "tuber"
+      ],
+      "visible_symptoms": [
+        "Dark brown angular-to-circular lesions with concentric target rings on older lower leaves"
+      ],
+      "similar_looking_conditions": [
+        "Potato Late Blight",
+        "Ozone/nutrient flecking"
+      ],
+      "diagnostic_limitations": [
+        "Ensure focused image of lower leaves"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Uttar Pradesh",
+        "West Bengal",
+        "Bihar",
+        "Gujarat",
+        "Punjab",
+        "Madhya Pradesh"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "tuber_bulking"
+      ],
+      "authoritative_references": [
+        "ICAR-CPRI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potato_late_blight",
+      "condition_name": "Potato Late Blight",
+      "scientific_name": "Phytophthora infestans",
+      "causal_organism": "Phytophthora infestans — Oomycete",
+      "condition_category": "oomycete_disease",
+      "affected_crop": "Potato",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "tuber"
+      ],
+      "visible_symptoms": [
+        "Water-soaked pale-to-dark purplish-black spreading blotches on leaves & stems; white mildew ring on underside in foggy weather"
+      ],
+      "similar_looking_conditions": [
+        "Early Blight",
+        "Frost injury"
+      ],
+      "diagnostic_limitations": [
+        "Rapid epidemic risk during foggy cold spells; inspect leaf underside and stem"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Uttar Pradesh",
+        "West Bengal",
+        "Punjab",
+        "Bihar",
+        "Himachal Pradesh",
+        "Tamil Nadu (Nilgiris)"
+      ],
+      "relevant_seasons": [
+        "Rabi (Foggy Dec-Feb)",
+        "Kharif (Hills)"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "tuber_initiation",
+        "tuber_bulking"
+      ],
+      "authoritative_references": [
+        "ICAR-CPRI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potato_black_scurf",
+      "condition_name": "Potato Black Scurf",
+      "scientific_name": "Rhizoctonia solani",
+      "causal_organism": "Rhizoctonia solani — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Potato",
+      "affected_plant_parts": [
+        "tuber",
+        "stem_stolon"
+      ],
+      "visible_symptoms": [
+        "Hard black irregular 'dirt that won't wash off' sclerotia crusts on tuber skin; stem cankers underground"
+      ],
+      "similar_looking_conditions": [
+        "Common Scab",
+        "Adhered soil"
+      ],
+      "diagnostic_limitations": [
+        "Tuber/stolon disease — cannot be diagnosed from foliage photo; requires washed tuber photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Uttar Pradesh",
+        "West Bengal",
+        "Gujarat"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "sprouting",
+        "maturity"
+      ],
+      "authoritative_references": [
+        "ICAR-CPRI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potato_bacterial_wilt",
+      "condition_name": "Potato Bacterial Wilt (Brown Rot)",
+      "scientific_name": "Ralstonia solanacearum",
+      "causal_organism": "Ralstonia solanacearum — Bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Potato",
+      "affected_plant_parts": [
+        "vascular_system",
+        "tuber",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Sudden wilting of stems/leaves; brown vascular ring inside cut tuber oozing creamy bacterial slime from eyes"
+      ],
+      "similar_looking_conditions": [
+        "Verticillium wilt",
+        "Fusarium dry rot"
+      ],
+      "diagnostic_limitations": [
+        "Requires whole-plant and cut-tuber photo + ooze test"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Madhya Pradesh",
+        "Odisha",
+        "Uttarakhand",
+        "Tamil Nadu (Nilgiris)"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "tuber_bulking"
+      ],
+      "authoritative_references": [
+        "ICAR-CPRI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potato_common_scab",
+      "condition_name": "Potato Common Scab",
+      "scientific_name": "Streptomyces scabies",
+      "causal_organism": "Streptomyces scabies — Actinobacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Potato",
+      "affected_plant_parts": [
+        "tuber"
+      ],
+      "visible_symptoms": [
+        "Rough corky raised or pitted tan-to-brown scab lesions on tuber skin"
+      ],
+      "similar_looking_conditions": [
+        "Black Scurf",
+        "Powdery Scab"
+      ],
+      "diagnostic_limitations": [
+        "Tuber skin disease only — requires washed tuber photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Uttar Pradesh",
+        "Gujarat"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "tuber_bulking",
+        "maturity"
+      ],
+      "authoritative_references": [
+        "ICAR-CPRI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potato_viral_disease",
+      "condition_name": "Potato Viral Diseases (PVY / PVX / PLRV)",
+      "scientific_name": "Potyvirus / Polerovirus",
+      "causal_organism": "PVY, PVX, PLRV (aphid/mechanical transmission)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Potato",
+      "affected_plant_parts": [
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Mottling/mosaic, rugose crinkling, or upward rolling of brittle lower leaves"
+      ],
+      "similar_looking_conditions": [
+        "Nutrient deficiency",
+        "Herbicide injury"
+      ],
+      "diagnostic_limitations": [
+        "Serological ELISA/dipstick needed to distinguish PVY/PVX/PLRV"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Uttar Pradesh",
+        "West Bengal",
+        "Punjab",
+        "Bihar"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "tuber_bulking"
+      ],
+      "authoritative_references": [
+        "ICAR-CPRI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "wheat_yellow_stripe_rust",
+      "condition_name": "Wheat Yellow / Stripe Rust",
+      "scientific_name": "Puccinia striiformis",
+      "causal_organism": "Puccinia striiformis — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Wheat",
+      "affected_plant_parts": [
+        "leaf",
+        "glume"
+      ],
+      "visible_symptoms": [
+        "Yellow-orange uredinial pustules arranged in narrow linear stripes along leaf veins"
+      ],
+      "similar_looking_conditions": [
+        "Wheat Leaf Rust"
+      ],
+      "diagnostic_limitations": [
+        "Capture sharp daylight leaf blade close-up"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Haryana",
+        "Uttar Pradesh",
+        "Himachal Pradesh"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "jointing",
+        "booting"
+      ],
+      "authoritative_references": [
+        "ICAR-IIWBR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "wheat_leaf_brown_rust",
+      "condition_name": "Wheat Leaf / Brown Rust",
+      "scientific_name": "Puccinia triticina",
+      "causal_organism": "Puccinia triticina — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Wheat",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Small round orange-brown pustules scattered randomly on upper leaf surface"
+      ],
+      "similar_looking_conditions": [
+        "Yellow Rust"
+      ],
+      "diagnostic_limitations": [
+        "Requires sharp close-up of pustule distribution"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Haryana",
+        "Uttar Pradesh",
+        "Madhya Pradesh",
+        "Bihar"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "booting",
+        "heading",
+        "grain_filling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIWBR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chickpea_fusarium_wilt",
+      "condition_name": "Chickpea Fusarium Wilt",
+      "scientific_name": "Fusarium oxysporum f. sp. ciceris",
+      "causal_organism": "Fusarium oxysporum f. sp. ciceris — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Chickpea",
+      "affected_plant_parts": [
+        "root",
+        "vascular_system",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Drooping petioles/rachis, dull green-yellow drying, black-brown internal xylem discoloration in split root"
+      ],
+      "similar_looking_conditions": [
+        "Dry root rot"
+      ],
+      "diagnostic_limitations": [
+        "Root/vascular disease — requires pulled plant + split root photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Rajasthan",
+        "Uttar Pradesh"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIPR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "mustard_alternaria_blight",
+      "condition_name": "Mustard Alternaria Blight",
+      "scientific_name": "Alternaria brassicae",
+      "causal_organism": "Alternaria brassicae — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Mustard",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "siliqua"
+      ],
+      "visible_symptoms": [
+        "Dark brown-to-black circular target-board spots with concentric rings on lower leaves and pods"
+      ],
+      "similar_looking_conditions": [
+        "White rust"
+      ],
+      "diagnostic_limitations": [
+        "Check both leaves and siliquae"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Rajasthan",
+        "Haryana",
+        "Uttar Pradesh",
+        "Madhya Pradesh"
+      ],
+      "relevant_seasons": [
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling"
+      ],
+      "authoritative_references": [
+        "ICAR-DRMR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "coconut_thanjavur_wilt",
+      "condition_name": "Coconut Thanjavur Wilt (Ganoderma)",
+      "scientific_name": "Ganoderma lucidum",
+      "causal_organism": "Ganoderma lucidum — Basidiomycete fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Coconut",
+      "affected_plant_parts": [
+        "trunk_base",
+        "root",
+        "crown"
+      ],
+      "visible_symptoms": [
+        "Reddish-brown gummy bleeding oozing from lower trunk base, outer frond yellowing/drooping, bracket sporophores near soil"
+      ],
+      "similar_looking_conditions": [
+        "Stem bleeding (Thielaviopsis)",
+        "Root wilt"
+      ],
+      "diagnostic_limitations": [
+        "CANNOT be diagnosed from a leaf photo; requires trunk base + whole palm crown inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Karnataka",
+        "Kerala"
+      ],
+      "relevant_seasons": [
+        "Perennial"
+      ],
+      "growth_stage_relevance": [
+        "bearing"
+      ],
+      "authoritative_references": [
+        "ICAR-CPCRI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "pomegranate_bacterial_blight",
+      "condition_name": "Pomegranate Bacterial Blight (Oily Spot)",
+      "scientific_name": "Xanthomonas axonopodis pv. punicae",
+      "causal_organism": "Xanthomonas axonopodis pv. punicae — Bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Pomegranate",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Water-soaked oily dark brown spots on leaves and fruit cracking with L/Y-shaped splits"
+      ],
+      "similar_looking_conditions": [
+        "Cercospora fruit spot",
+        "Moisture cracking"
+      ],
+      "diagnostic_limitations": [
+        "Requires fruit and nodal twig photographs alongside leaves"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Karnataka",
+        "Gujarat",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Mrig Bahar",
+        "Hasta Bahar"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "fruit_development"
+      ],
+      "authoritative_references": [
+        "ICAR-NRCP"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cassava_mosaic_disease",
+      "condition_name": "Cassava Mosaic Disease",
+      "scientific_name": "Indian / Sri Lankan / African cassava mosaic virus",
+      "causal_organism": "Begomovirus (whitefly-vectored)",
+      "condition_category": "viral_disease",
+      "affected_crop": "Cassava / Tapioca",
+      "affected_plant_parts": [
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Yellow-green mosaic mottling, leaf distortion, curling, and reduced lamina size"
+      ],
+      "similar_looking_conditions": [
+        "Cassava Green Mottle",
+        "Zinc deficiency"
+      ],
+      "diagnostic_limitations": [
+        "Verify planting material source and whitefly presence"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Kerala",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-CTCRI",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cassava_bacterial_blight",
+      "condition_name": "Cassava Bacterial Blight",
+      "scientific_name": "Xanthomonas phaseoli pv. manihotis",
+      "causal_organism": "Xanthomonas bacterium",
+      "condition_category": "bacterial_disease",
+      "affected_crop": "Cassava / Tapioca",
+      "affected_plant_parts": [
+        "leaf",
+        "stem"
+      ],
+      "visible_symptoms": [
+        "Angular water-soaked leaf spots, blighting, wilting, gum exudates on stems"
+      ],
+      "similar_looking_conditions": [
+        "Drought leaf drop"
+      ],
+      "diagnostic_limitations": [
+        "Inspect stems for bacterial gum exudate"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Kerala"
+      ],
+      "relevant_seasons": [
+        "Monsoon"
+      ],
+      "growth_stage_relevance": [
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-CTCRI"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "apple_scab",
+      "condition_name": "Apple Scab",
+      "scientific_name": "Venturia inaequalis",
+      "causal_organism": "Venturia inaequalis — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Apple",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Velvety olive-green to dark spots on leaves and corky scabs on fruit"
+      ],
+      "similar_looking_conditions": [
+        "Apple Black Rot",
+        "Marssonina blotch"
+      ],
+      "diagnostic_limitations": [
+        "Check both leaves and fruit surface"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Jammu and Kashmir",
+        "Himachal Pradesh",
+        "Uttarakhand"
+      ],
+      "relevant_seasons": [
+        "Temperate Spring-Summer"
+      ],
+      "growth_stage_relevance": [
+        "bud_break",
+        "fruit_development"
+      ],
+      "authoritative_references": [
+        "ICAR-CITH"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "apple_black_rot",
+      "condition_name": "Apple Black Rot (Frog-Eye Leaf Spot)",
+      "scientific_name": "Botryosphaeria obtusa",
+      "causal_organism": "Botryosphaeria obtusa — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Apple",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit",
+        "bark_canker"
+      ],
+      "visible_symptoms": [
+        "Purple-rimmed frog-eye leaf spots and firm dark fruit rot"
+      ],
+      "similar_looking_conditions": [
+        "Apple Scab",
+        "Alternaria leaf blotch"
+      ],
+      "diagnostic_limitations": [
+        "Inspect branches for bark cankers"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Himachal Pradesh",
+        "Jammu and Kashmir",
+        "Uttarakhand"
+      ],
+      "relevant_seasons": [
+        "Temperate Summer"
+      ],
+      "growth_stage_relevance": [
+        "fruit_development",
+        "harvest"
+      ],
+      "authoritative_references": [
+        "ICAR-CITH"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "apple_cedar_rust",
+      "condition_name": "Apple Rust",
+      "scientific_name": "Gymnosporangium spp.",
+      "causal_organism": "Gymnosporangium rust fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Apple",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Bright yellow-orange spots on upper leaves"
+      ],
+      "similar_looking_conditions": [
+        "Apple Scab"
+      ],
+      "diagnostic_limitations": [
+        "Check underside for aecia cups"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Himachal Pradesh",
+        "Uttarakhand"
+      ],
+      "relevant_seasons": [
+        "Temperate Spring"
+      ],
+      "growth_stage_relevance": [
+        "pink_bud_flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-CITH"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cherry_powdery_mildew",
+      "condition_name": "Cherry Powdery Mildew",
+      "scientific_name": "Podosphaera clandestina",
+      "causal_organism": "Podosphaera clandestina — Fungus",
+      "condition_category": "fungal_disease",
+      "affected_crop": "Cherry",
+      "affected_plant_parts": [
+        "leaf",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "White powdery fungal growth and upward leaf curling"
+      ],
+      "similar_looking_conditions": [
+        "Aphid leaf curl"
+      ],
+      "diagnostic_limitations": [
+        "Check leaf undersides"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Jammu and Kashmir",
+        "Himachal Pradesh"
+      ],
+      "relevant_seasons": [
+        "Temperate Summer"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "fruiting"
+      ],
+      "authoritative_references": [
+        "ICAR-CITH"
+      ],
+      "verification_status": "verified_reference"
+    }
+  ]
+}

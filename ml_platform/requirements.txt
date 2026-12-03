@@ -1,0 +1,21 @@
+# AgriMate ML Platform Runtime Dependencies (Verified on Python 3.13.3; compatible with Python >=3.11,<3.14)
+torch==2.14.1
+torchvision==0.29.1
+numpy==2.5.4
+pandas==2.3.1
+pillow==13.0.0
+opencv-python==5.0.0.93
+scipy==1.16.1
+scikit-learn==1.7.1
+xgboost==3.2.0
+lightgbm==4.6.0
+ultralytics==8.4.175
+pydantic==2.14.3
+PyYAML==6.0.3
+requests==2.34.2
+fastapi==0.162.2
+uvicorn==0.54.0
+python-multipart==0.0.33
+slowapi==0.1.10
+matplotlib==3.10.3
+seaborn==0.13.2

@@ -1,0 +1,22 @@
+{
+  "name": "agrimate-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "form-data": "^4.0.6",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.24.0",
+    "multer": "^1.4.5-lts.2",
+    "uuid": "^14.0.0"
+  }
+}

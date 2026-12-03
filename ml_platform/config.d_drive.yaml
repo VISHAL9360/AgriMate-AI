@@ -1,0 +1,110 @@
+project:
+  name: agrimate
+  version: "1.0.0"
+  seed: 42
+
+paths:
+  data_root: "D:/AGRIMATE_DATA"
+  dataset_manifest: "D:/AGRIMATE_DATA/metadata/dataset_manifest.json"
+  splits_dir: "D:/AGRIMATE_DATA/splits"
+  crop_registry: "../AGRIMATE_CROP_REGISTRY.json"
+  disease_registry: "../AGRIMATE_DISEASE_REGISTRY.json"
+  pest_registry: "../AGRIMATE_PEST_REGISTRY.json"
+  deficiency_registry: "../AGRIMATE_NUTRIENT_STRESS_REGISTRY.json"
+  regional_calendar: "D:/AGRIMATE_DATA/metadata/regional_calendar_registry.json"
+  models_root: "D:/AGRIMATE_MODELS"
+  experiments_dir: "D:/AGRIMATE_MODELS/experiments"
+  reports_dir: "D:/AGRIMATE_MODELS/reports"
+
+quality_gate:
+  max_upload_mb: 10.0
+  min_resolution_px: 128
+  hard_min_resolution_px: 64
+  max_aspect_ratio: 4.0
+  min_blur_variance: 22.0
+  good_blur_variance: 55.0
+  min_brightness: 32.0
+  max_brightness: 238.0
+  min_contrast_std: 8.0
+  min_plant_tissue_ratio: 0.06
+  good_plant_tissue_ratio: 0.14
+  allowed_formats: ["JPEG", "JPG", "PNG", "WEBP", "BMP"]
+
+preprocessing:
+  image_size: 224
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  rotation_degrees: 25
+  brightness_jitter: 0.25
+  contrast_jitter: 0.25
+  saturation_jitter: 0.20
+  hue_jitter: 0.04
+
+training:
+  device: auto
+  mixed_precision: true
+  head_epochs: 3
+  finetune_epochs: 12
+  batch_size: auto
+  cpu_max_batch_size: 16
+  gpu_default_batch_size: 32
+  grad_accum_steps: 1
+  head_lr: 0.001
+  finetune_lr: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 4
+  use_weighted_sampler: true
+  pretrained_default: true
+  offline_mode: false
+  checkpoint_every_epoch: true
+
+models:
+  default_architecture: hierarchical
+  crop_backbone: mobilenet_v3_small
+  disease_backbone: efficientnet_b0
+  candidate_backbones: ["mobilenet_v3_small", "mobilenet_v3_large", "efficientnet_b0", "efficientnet_b2", "convnext_tiny"]
+  stage_1_priority_crops: ["Rice / Paddy", "Tomato", "Chilli"]
+  stage_2_priority_crops: ["Cotton", "Groundnut", "Maize", "Banana", "Sugarcane", "Brinjal", "Potato"]
+  min_samples_per_class_to_train: 10
+  min_total_samples_per_crop_to_train: 20
+  crop_aliases:
+    paddy: "Rice / Paddy"
+    rice: "Rice / Paddy"
+    rice_paddy: "Rice / Paddy"
+    tomato: "Tomato"
+    chilli: "Chilli"
+    chili: "Chilli"
+    mirchi: "Chilli"
+    cotton: "Cotton"
+    groundnut: "Groundnut"
+    peanut: "Groundnut"
+    maize: "Maize"
+    corn: "Maize"
+    banana: "Banana"
+    sugarcane: "Sugarcane"
+    brinjal: "Brinjal"
+    eggplant: "Brinjal"
+    potato: "Potato"
+
+calibration_ood:
+  threshold_version: "ood-cal-v1.0"
+  strong_confidence_threshold: 0.80
+  low_confidence_threshold: 0.55
+  min_top2_margin: 0.12
+  max_energy_percentile: 95.0
+  min_embedding_cosine_sim: 0.55
+
+seasonal_risk:
+  max_weather_age_hours: 12.0
+  min_temp_c: -15.0
+  max_temp_c: 60.0
+
+serving:
+  environment: "development"
+  host: "127.0.0.1"
+  port: 8000
+  rate_limit: "60/minute"
+  request_timeout_seconds: 15.0
+  max_concurrent_inferences: 2
+  max_image_pixels: 25000000
+  require_api_key: false

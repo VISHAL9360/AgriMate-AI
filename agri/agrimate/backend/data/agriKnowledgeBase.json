@@ -1,0 +1,117 @@
+[
+  {
+    "id": "paddy-yellowing-blast",
+    "topic": "disease",
+    "crops": ["rice", "paddy"],
+    "keywords": ["yellow", "yellowing", "paddy", "rice", "blast", "blight", "leaf", "spot", "pesticide"],
+    "advisoryType": "suspected_guidance",
+    "title": "Paddy Leaf Yellowing & Suspected Blast/Blight Triage",
+    "source": "ICAR-NRRI / TNAU Agritech Portal Reference",
+    "guidance": "Yellowing in paddy leaves can stem from nitrogen deficiency, zinc deficiency, bacterial leaf blight, tungro virus, or sheath blight — do NOT apply pesticides blindly without confirming symptoms. Inspect for water-soaked streaks vs spindle-shaped spots and check standing water drainage.",
+    "safeActions": [
+      "Drain excess standing water temporarily if bacterial leaf blight is suspected.",
+      "Verify whether yellowing starts on older leaves (nitrogen) or mid-leaves with rusty spots (zinc).",
+      "Consult your nearest Krishi Vigyan Kendra (KVK) or State Agriculture Officer with a leaf photo before selecting any chemical spray or dosage."
+    ]
+  },
+  {
+    "id": "wheat-rust-management",
+    "topic": "disease",
+    "crops": ["wheat"],
+    "keywords": ["wheat", "rust", "yellow rust", "leaf rust", "orange", "pustules", "fungicide"],
+    "advisoryType": "suspected_guidance",
+    "title": "Wheat Rust Monitoring & Integrated Management",
+    "source": "ICAR-IIWBR Wheat Crop Protection Advisory",
+    "guidance": "Stripe (yellow) and leaf rust appear as powdery yellow-orange pustules along leaf blades during cool, humid mornings. Avoid excessive nitrogen top-dressing and prioritize resistant cultivars (e.g., HD-2967, PBW-550) in future seasons.",
+    "safeActions": [
+      "Upload a sharp daylight photo of the leaf pustules for screening or verify with KVK.",
+      "Follow CIB&RC registered fungicide label instructions strictly if an outbreak is confirmed by an agronomist."
+    ]
+  },
+  {
+    "id": "apple-scab-rot",
+    "topic": "disease",
+    "crops": ["apple", "cherry"],
+    "keywords": ["apple", "scab", "black rot", "rust", "cherry", "powdery mildew", "orchard"],
+    "advisoryType": "general_advisory",
+    "title": "Temperate Fruit Leaf Disease Hygiene",
+    "source": "ICAR-CITH / State Horticulture Advisory",
+    "guidance": "Orchard fungal diseases such as apple scab, black rot, and cherry powdery mildew thrive in prolonged leaf wetness and poor canopy airflow. Sanitation (removing fallen leaves and mummified fruit) reduces primary inoculum significantly.",
+    "safeActions": [
+      "Prune dense branches to improve sunlight penetration and airflow.",
+      "Collect and destroy fallen infected leaves and mummified fruits.",
+      "Verify approved orchard spray schedules with your district horticulture officer."
+    ]
+  },
+  {
+    "id": "cassava-mosaic-cbsd",
+    "topic": "disease",
+    "crops": ["cassava", "tapioca"],
+    "keywords": ["cassava", "tapioca", "mosaic", "brown streak", "mottle", "whitefly", "blight"],
+    "advisoryType": "suspected_guidance",
+    "title": "Cassava Viral & Bacterial Disease Management",
+    "source": "ICAR-CTCRI / TNAU Tapioca Protection Guide",
+    "guidance": "Cassava mosaic and brown streak diseases are transmitted via infected stem cuttings and whitefly vectors. Chemical sprays do not cure plants already infected with a virus; clean planting material and early roguing are essential.",
+    "safeActions": [
+      "Select virus-indexed, disease-free stem cuttings for planting.",
+      "Rogue (remove and destroy) severely symptomatic plants early to limit whitefly spread.",
+      "Monitor whitefly populations using yellow sticky traps."
+    ]
+  },
+  {
+    "id": "soil-health-npk",
+    "topic": "crops",
+    "crops": ["general", "wheat", "rice", "cotton", "maize"],
+    "keywords": ["soil", "npk", "ph", "zinc", "fertilizer", "organic", "manure", "card"],
+    "advisoryType": "general_advisory",
+    "title": "Soil Health Card & Balanced Nutrient Guidance",
+    "source": "Soil Health Card Scheme (DAC&FW) / ICAR Guidelines",
+    "guidance": "Base fertilizer schedules on a lab-tested Soil Health Card rather than visual estimation alone. Incorporate Farm Yard Manure (FYM) or green manuring (Dhaincha) to rebuild soil organic carbon alongside balanced NPK and micronutrient correction.",
+    "safeActions": [
+      "Get soil tested every crop cycle or at least once every 2 years at a government soil testing lab.",
+      "Avoid indiscriminate urea over-application, which increases lodging and fungal susceptibility."
+    ]
+  },
+  {
+    "id": "irrigation-weather-saving",
+    "topic": "irrigation",
+    "crops": ["general"],
+    "keywords": ["water", "irrigation", "drip", "rain", "moisture", "schedule"],
+    "advisoryType": "general_advisory",
+    "title": "Weather-Synchronized Irrigation Practice",
+    "source": "PMKSY / ICAR Water Management Guidelines",
+    "guidance": "Delay irrigation whenever local 24–48 hour rainfall probability is high to prevent root waterlogging, nutrient leaching, and pumping costs. Drip irrigation typically saves substantial water compared to flood irrigation in row and horticultural crops.",
+    "safeActions": [
+      "Check live local weather and soil moisture before scheduling flood irrigation.",
+      "Irrigate early morning or late evening to minimize evaporation loss."
+    ]
+  },
+  {
+    "id": "market-msp-agmarknet",
+    "topic": "market",
+    "crops": ["general"],
+    "keywords": ["market", "mandi", "price", "msp", "sell", "enam"],
+    "advisoryType": "general_advisory",
+    "title": "Mandi Price & MSP Verification",
+    "source": "Agmarknet / e-NAM Farmer Advisory",
+    "guidance": "Always verify prevailing modal mandi rates and official Minimum Support Price (MSP) procurement windows on Agmarknet or e-NAM before distress selling. Proper drying and grading at harvest improves grade realization.",
+    "safeActions": [
+      "Compare modal rates across 2–3 nearby APMCs before transport.",
+      "Keep moisture within FAQ procurement limits before bringing grain to procurement centers."
+    ]
+  },
+  {
+    "id": "govt-schemes-verified",
+    "topic": "schemes",
+    "crops": ["general"],
+    "keywords": ["scheme", "pm-kisan", "pmfby", "kcc", "subsidy", "insurance", "loan", "government"],
+    "advisoryType": "general_advisory",
+    "title": "Central Agricultural Welfare & Credit Schemes",
+    "source": "Ministry of Agriculture & Farmers Welfare (pmkisan.gov.in / pmfby.gov.in)",
+    "guidance": "Key central programs include PM-KISAN (income support), PMFBY (weather & yield crop insurance), Kisan Credit Card (subsidized crop credit), and the Soil Health Card scheme. Eligibility and cut-off dates vary by notified crop and district.",
+    "safeActions": [
+      "Apply only through official portals or verified Common Service Centres (CSCs) with Aadhaar and land records.",
+      "Check state-notified crop insurance cut-off dates well ahead of sowing."
+    ]
+  }
+]

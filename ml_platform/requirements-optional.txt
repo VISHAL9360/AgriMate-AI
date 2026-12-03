@@ -1,0 +1,7 @@
+# Optional MLOps, Runtime Optimization & Legacy Compatibility Packages (not required for baseline platform)
+# mlflow>=2.16.0,<3.0.0
+# onnx>=1.16.0
+# onnxruntime>=1.19.0
+# albumentations>=1.4.0
+# timm>=1.0.0
+# tensorflow>=2.16.0  # Only needed if running legacy predict_service.py / train.py Keras artifacts

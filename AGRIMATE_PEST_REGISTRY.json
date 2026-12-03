@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0.0",
+  "total_pests": 7,
+  "pests": [
+    {
+      "condition_id": "rice_hispa_damage",
+      "condition_name": "Rice Hispa Damage",
+      "scientific_name": "Dicladispa armigera",
+      "causal_organism": "Dicladispa armigera — Chrysomelid beetle",
+      "condition_category": "pest_damage",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "White parallel linear papery streaks along leaf blade (adult scraping)",
+        "Blister-like translucent mines containing grubs"
+      ],
+      "similar_looking_conditions": [
+        "Rice leaf folder",
+        "Bacterial leaf blight drying"
+      ],
+      "diagnostic_limitations": [
+        "Inspect for adult spiny blue-black beetles or grubs inside leaf blisters"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Assam",
+        "West Bengal",
+        "Bihar",
+        "Odisha",
+        "Tamil Nadu"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "nursery_seedling",
+        "tillering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal",
+        "Paddy Doctor Dataset"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "rice_stem_borer_damage",
+      "condition_name": "Rice Yellow Stem Borer Damage (Deadheart / Whitehead)",
+      "scientific_name": "Scirpophaga incertulas",
+      "causal_organism": "Scirpophaga incertulas — Pyralid moth larva",
+      "condition_category": "pest_damage",
+      "affected_crop": "Rice / Paddy",
+      "affected_plant_parts": [
+        "stem",
+        "central_shoot",
+        "panicle"
+      ],
+      "visible_symptoms": [
+        "Dead central shoot ('deadheart') easily pulled out at vegetative stage",
+        "Empty white upright panicles ('whitehead') at heading stage; bore hole on stem"
+      ],
+      "similar_looking_conditions": [
+        "Rice neck blast (panicle droops vs upright empty whitehead)",
+        "Sheath rot"
+      ],
+      "diagnostic_limitations": [
+        "CANNOT be verified from a detached leaf; requires whole tiller / split stem check for bore hole and larva"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "West Bengal",
+        "Punjab",
+        "Odisha"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi",
+        "Tamil Nadu Samba"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "heading_flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_thrips_damage",
+      "condition_name": "Chilli Thrips Damage",
+      "scientific_name": "Scirtothrips dorsalis",
+      "causal_organism": "Scirtothrips dorsalis — Thrips",
+      "condition_category": "pest_damage",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "leaf",
+        "bud",
+        "flower"
+      ],
+      "visible_symptoms": [
+        "Upward boat-shaped curling of leaves, elongated petioles, silvery-brown necrotic streaks on lower leaf veins"
+      ],
+      "similar_looking_conditions": [
+        "Chilli Leaf Curl Virus",
+        "Broad Mite damage (downward curling)"
+      ],
+      "diagnostic_limitations": [
+        "Tap terminal shoot over white paper to confirm tiny fast-moving thrips vs viral curl"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Andhra Pradesh",
+        "Telangana",
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Dry Weather / Kharif / Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "chilli_mite_damage",
+      "condition_name": "Chilli Yellow / Broad Mite Damage",
+      "scientific_name": "Polyphagotarsonemus latus",
+      "causal_organism": "Polyphagotarsonemus latus — Tarsonemid mite",
+      "condition_category": "pest_damage",
+      "affected_crop": "Chilli",
+      "affected_plant_parts": [
+        "leaf",
+        "shoot"
+      ],
+      "visible_symptoms": [
+        "Downward spoon-like inverted curling of young leaves, bronzing/darkening of leaf underside, elongated petioles"
+      ],
+      "similar_looking_conditions": [
+        "Chilli Thrips (upward curl)",
+        "Chilli Leaf Curl Virus"
+      ],
+      "diagnostic_limitations": [
+        "Mites are microscopic; hand-lens underside inspection needed"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Andhra Pradesh",
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-IIHR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "cotton_pink_bollworm_damage",
+      "condition_name": "Cotton Pink Bollworm Damage",
+      "scientific_name": "Pectinophora gossypiella",
+      "causal_organism": "Pectinophora gossypiella — Gelechiid moth larva",
+      "condition_category": "pest_damage",
+      "affected_crop": "Cotton",
+      "affected_plant_parts": [
+        "flower_rosette",
+        "boll",
+        "lint_seed"
+      ],
+      "visible_symptoms": [
+        "Twisted 'rosette' flowers, exit pinholes on green bolls, stained lint and damaged seeds inside dissected bolls"
+      ],
+      "similar_looking_conditions": [
+        "Bacterial boll rot",
+        "American bollworm"
+      ],
+      "diagnostic_limitations": [
+        "Boll/flower pest — CANNOT be diagnosed from a leaf photo; requires dissected green boll or rosette flower photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Maharashtra",
+        "Gujarat",
+        "Telangana",
+        "Andhra Pradesh",
+        "Punjab",
+        "Haryana"
+      ],
+      "relevant_seasons": [
+        "Kharif"
+      ],
+      "growth_stage_relevance": [
+        "flowering",
+        "boll_formation",
+        "boll_opening"
+      ],
+      "authoritative_references": [
+        "ICAR-CICR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "maize_fall_armyworm_damage",
+      "condition_name": "Maize Fall Armyworm (FAW) Damage",
+      "scientific_name": "Spodoptera frugiperda",
+      "causal_organism": "Spodoptera frugiperda — Noctuid moth larva",
+      "condition_category": "pest_damage",
+      "affected_crop": "Maize",
+      "affected_plant_parts": [
+        "whorl",
+        "leaf",
+        "cob"
+      ],
+      "visible_symptoms": [
+        "Window-pane leaf scraping in young plants, ragged shot-holes across unfurled whorl leaves, wet sawdust-like frass in whorl"
+      ],
+      "similar_looking_conditions": [
+        "Spotted stem borer shot-holes"
+      ],
+      "diagnostic_limitations": [
+        "Inspect central whorl for wet frass and larva with inverted 'Y' head marking and 4 black dots on 8th abdominal segment"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Karnataka",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Telangana",
+        "Maharashtra",
+        "Bihar"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "knee_high_vegetative",
+        "tasseling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIMR",
+        "TNAU Agritech Portal",
+        "PlantwisePlus Knowledge Bank"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "brinjal_fruit_and_shoot_borer",
+      "condition_name": "Brinjal Fruit & Shoot Borer Damage",
+      "scientific_name": "Leucinodes orbonalis",
+      "causal_organism": "Leucinodes orbonalis — Crambid moth larva",
+      "condition_category": "pest_damage",
+      "affected_crop": "Brinjal / Eggplant",
+      "affected_plant_parts": [
+        "shoot_tip",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Drooping/wilting of tender shoot tips ('dead shoot'), circular bore holes plugged with excreta on brinjal fruits"
+      ],
+      "similar_looking_conditions": [
+        "Bacterial wilt (entire plant wilts vs single shoot tip)"
+      ],
+      "diagnostic_limitations": [
+        "Shoot/fruit pest — requires shoot-tip or fruit photo"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "All Indian Brinjal Regions"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "fruiting_or_grain_filling"
+      ],
+      "authoritative_references": [
+        "ICAR-IIVR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    }
+  ]
+}

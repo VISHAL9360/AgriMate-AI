@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0.0",
+  "total_conditions": 8,
+  "conditions": [
+    {
+      "condition_id": "nitrogen_deficiency",
+      "condition_name": "Nitrogen (N) Deficiency",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "nutrient_deficiency",
+      "affected_crop": "Multi-crop (Rice, Wheat, Maize, Cotton, Vegetables)",
+      "affected_plant_parts": [
+        "older_leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Uniform pale yellow-green chlorosis starting on older lower leaves (V-shaped yellowing from leaf tip in maize)",
+        "Stunted growth and thin stems"
+      ],
+      "similar_looking_conditions": [
+        "Rice Tungro virus",
+        "Waterlogging chlorosis",
+        "Sulfur deficiency (starts on young leaves)"
+      ],
+      "diagnostic_limitations": [
+        "Visual chlorosis alone cannot quantify N dose; confirm with Soil Health Card / leaf color chart"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Pan-India"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "tillering"
+      ],
+      "authoritative_references": [
+        "ICAR Soil Health Card Guidelines",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "zinc_deficiency_khaira",
+      "condition_name": "Zinc (Zn) Deficiency (Khaira Disease in Rice)",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "nutrient_deficiency",
+      "affected_crop": "Rice / Paddy, Maize, Citrus",
+      "affected_plant_parts": [
+        "middle_and_young_leaf"
+      ],
+      "visible_symptoms": [
+        "Rusty reddish-brown necrotic spots on middle leaves 2–4 weeks after transplanting (Rice Khaira)",
+        "Broad whitish-yellow bands on either side of midrib in Maize"
+      ],
+      "similar_looking_conditions": [
+        "Rice Brown Spot",
+        "Rice Blast",
+        "Rice Tungro"
+      ],
+      "diagnostic_limitations": [
+        "Frequently mistaken for fungal Brown Spot; verify with soil pH/Zn test"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Punjab",
+        "Haryana",
+        "Uttar Pradesh",
+        "Tamil Nadu",
+        "Andhra Pradesh"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "tillering",
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR-IIRR",
+        "TNAU Agritech Portal"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "potassium_deficiency",
+      "condition_name": "Potassium (K) Deficiency",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "nutrient_deficiency",
+      "affected_crop": "Multi-crop (Rice, Banana, Potato, Cotton)",
+      "affected_plant_parts": [
+        "older_leaf"
+      ],
+      "visible_symptoms": [
+        "Yellowing and brown scorching/necrosis along margins and tips of older leaves"
+      ],
+      "similar_looking_conditions": [
+        "Bacterial leaf blight",
+        "Sigatoka leaf spot",
+        "Salinity tip burn"
+      ],
+      "diagnostic_limitations": [
+        "Confirm via soil potash testing"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Pan-India"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "fruiting_or_grain_filling"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR Nutrient Management"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "iron_chlorosis",
+      "condition_name": "Iron (Fe) Deficiency Chlorosis",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "nutrient_deficiency",
+      "affected_crop": "Rice, Groundnut, Sugarcane, Citrus",
+      "affected_plant_parts": [
+        "young_leaf"
+      ],
+      "visible_symptoms": [
+        "Interveinal yellowing on youngest emerging leaves while veins initially remain green; severe deficiency turns young leaves papery white"
+      ],
+      "similar_looking_conditions": [
+        "Downy mildew chlorosis",
+        "Viral yellowing"
+      ],
+      "diagnostic_limitations": [
+        "Common on calcareous/alkaline soils — check soil pH"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Tamil Nadu",
+        "Maharashtra",
+        "Gujarat",
+        "Punjab (Upland Rice)"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "TNAU Agritech Portal",
+        "ICAR-DGR"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "waterlogging_hypoxia",
+      "condition_name": "Waterlogging / Root Hypoxia Stress",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "abiotic_stress",
+      "affected_crop": "Multi-crop (Maize, Cotton, Pulses, Vegetables)",
+      "affected_plant_parts": [
+        "root",
+        "whole_plant",
+        "leaf"
+      ],
+      "visible_symptoms": [
+        "Wilting despite wet soil, lower leaf yellowing, purplish/reddish leaf tinting, stunted growth"
+      ],
+      "similar_looking_conditions": [
+        "Fusarium/Bacterial wilt",
+        "Nitrogen deficiency"
+      ],
+      "diagnostic_limitations": [
+        "Requires field drainage and root inspection"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Pan-India Monsoon Belts"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Monsoon"
+      ],
+      "growth_stage_relevance": [
+        "seedling",
+        "vegetative"
+      ],
+      "authoritative_references": [
+        "ICAR Crop Stress Advisories"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "drought_stress",
+      "condition_name": "Drought / Moisture Deficit Stress",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "abiotic_stress",
+      "affected_crop": "Multi-crop",
+      "affected_plant_parts": [
+        "leaf",
+        "whole_plant"
+      ],
+      "visible_symptoms": [
+        "Leaf rolling/folding during midday heat, dull grayish-green foliage, tip drying"
+      ],
+      "similar_looking_conditions": [
+        "Vascular wilt",
+        "Root grub/nematode damage"
+      ],
+      "diagnostic_limitations": [
+        "Assess soil moisture and midday vs morning recovery"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Dryland / Rainfed India"
+      ],
+      "relevant_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stage_relevance": [
+        "vegetative",
+        "flowering"
+      ],
+      "authoritative_references": [
+        "ICAR-CRIDA"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "healthy_plant_baseline",
+      "condition_name": "Healthy Plant",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "healthy",
+      "affected_crop": "All Supported Crops",
+      "affected_plant_parts": [
+        "leaf",
+        "stem",
+        "fruit"
+      ],
+      "visible_symptoms": [
+        "Normal crop-specific leaf coloration, turgor, and absence of lesions, insect scraping, or distortion"
+      ],
+      "similar_looking_conditions": [
+        "Early asymptomatic incubation stage of infection"
+      ],
+      "diagnostic_limitations": [
+        "A healthy leaf photograph does not guarantee absence of soil-borne root/stem infections"
+      ],
+      "requires_additional_observations": false,
+      "relevant_indian_regions": [
+        "Pan-India"
+      ],
+      "relevant_seasons": [
+        "All"
+      ],
+      "growth_stage_relevance": [
+        "All"
+      ],
+      "authoritative_references": [
+        "TNAU / ICAR Standard Reference"
+      ],
+      "verification_status": "verified_reference"
+    },
+    {
+      "condition_id": "unknown_or_unverified",
+      "condition_name": "Unknown or Unverified Condition",
+      "scientific_name": null,
+      "causal_organism": null,
+      "condition_category": "unknown",
+      "affected_crop": "Any Crop",
+      "affected_plant_parts": [
+        "any"
+      ],
+      "visible_symptoms": [
+        "Visual anomaly outside supported taxonomy, mixed infection, or insufficient image clarity"
+      ],
+      "similar_looking_conditions": [],
+      "diagnostic_limitations": [
+        "Must route to expert review / KVK consultation; never force into nearest known disease"
+      ],
+      "requires_additional_observations": true,
+      "relevant_indian_regions": [
+        "Pan-India"
+      ],
+      "relevant_seasons": [
+        "All"
+      ],
+      "growth_stage_relevance": [
+        "All"
+      ],
+      "authoritative_references": [
+        "AgriMate Uncertainty Policy"
+      ],
+      "verification_status": "verified_reference"
+    }
+  ]
+}

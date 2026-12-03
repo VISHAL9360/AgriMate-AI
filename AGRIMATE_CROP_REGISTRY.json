@@ -1,0 +1,3938 @@
+{
+  "schema_version": "1.0.0",
+  "total_crops": 89,
+  "priority_tier_1_crops": [
+    "Rice / Paddy",
+    "Maize",
+    "Groundnut",
+    "Cotton",
+    "Sugarcane",
+    "Tomato",
+    "Chilli",
+    "Brinjal / Eggplant",
+    "Potato",
+    "Banana"
+  ],
+  "note": "Extensible Indian crop taxonomy across Groups A-G; presence in registry does NOT imply training data readiness.",
+  "crops": [
+    {
+      "crop_id": "rice_paddy",
+      "crop_name": "Rice / Paddy",
+      "scientific_name": "Oryza sativa",
+      "category": "cereals_and_millets",
+      "priority_tier": 1,
+      "varieties": [
+        "DRR Dhan 62",
+        "BPT 5204 (Samba Mahsuri)",
+        "ADT 43",
+        "CO 51",
+        "CR Dhan 310",
+        "Pusa Basmati 1121"
+      ],
+      "agricultural_regions": [
+        "Cauvery Delta",
+        "Indo-Gangetic Plains",
+        "Coastal Andhra",
+        "Eastern Plateau"
+      ],
+      "states": [
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Telangana",
+        "West Bengal",
+        "Punjab",
+        "Haryana",
+        "Uttar Pradesh",
+        "Odisha",
+        "Kerala",
+        "Karnataka",
+        "Bihar"
+      ],
+      "districts": [
+        "Thanjavur",
+        "Thiruvarur",
+        "Nagapattinam",
+        "East Godavari",
+        "Karnal",
+        "Ludhiana",
+        "Bardhaman"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Tamil Nadu Kuruvai",
+        "Tamil Nadu Samba",
+        "Tamil Nadu Thaladi"
+      ],
+      "growth_stages": [
+        "nursery_seedling",
+        "tillering",
+        "panicle_initiation",
+        "booting",
+        "heading_flowering",
+        "milk_dough",
+        "maturity"
+      ],
+      "disease_classes": [
+        "rice_blast",
+        "rice_bacterial_leaf_blight",
+        "rice_sheath_blight",
+        "rice_brown_spot",
+        "rice_false_smut",
+        "rice_sheath_rot",
+        "rice_tungro"
+      ],
+      "pest_classes": [
+        "rice_hispa_damage",
+        "rice_stem_borer_damage",
+        "rice_brown_planthopper_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency",
+        "zinc_deficiency_khaira",
+        "potassium_deficiency",
+        "iron_chlorosis"
+      ],
+      "abiotic_stress_conditions": [
+        "waterlogging_hypoxia",
+        "salinity_stress",
+        "drought_stress"
+      ],
+      "healthy_condition": "rice_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iirr.org/",
+        "https://agritech.tnau.ac.in/",
+        "https://icar.org.in/"
+      ]
+    },
+    {
+      "crop_id": "wheat",
+      "crop_name": "Wheat",
+      "scientific_name": "Triticum aestivum",
+      "category": "cereals_and_millets",
+      "priority_tier": 2,
+      "varieties": [
+        "HD-2967",
+        "HD-3086",
+        "PBW-550",
+        "DBW-187"
+      ],
+      "agricultural_regions": [
+        "North-Western Plains",
+        "North-Eastern Plains",
+        "Central Zone"
+      ],
+      "states": [
+        "Punjab",
+        "Haryana",
+        "Uttar Pradesh",
+        "Madhya Pradesh",
+        "Rajasthan",
+        "Bihar"
+      ],
+      "districts": [
+        "Ludhiana",
+        "Karnal",
+        "Meerut",
+        "Sehore",
+        "Sri Ganganagar"
+      ],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "crown_root_initiation",
+        "tillering",
+        "jointing",
+        "booting",
+        "heading",
+        "grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "wheat_yellow_stripe_rust",
+        "wheat_leaf_brown_rust",
+        "wheat_powdery_mildew",
+        "wheat_karnal_bunt"
+      ],
+      "pest_classes": [
+        "wheat_aphid_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency",
+        "zinc_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "terminal_heat_stress",
+        "drought_stress"
+      ],
+      "healthy_condition": "wheat_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iiwbr.icar.gov.in/",
+        "https://icar.org.in/"
+      ]
+    },
+    {
+      "crop_id": "maize",
+      "crop_name": "Maize",
+      "scientific_name": "Zea mays",
+      "category": "cereals_and_millets",
+      "priority_tier": 1,
+      "varieties": [
+        "COH(M) 6",
+        "DHM 117",
+        "HQPM-1",
+        "Vivek Maize Hybrid"
+      ],
+      "agricultural_regions": [
+        "Southern Plateau",
+        "Peninsular India",
+        "Indo-Gangetic Plains",
+        "Hill Zone"
+      ],
+      "states": [
+        "Karnataka",
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Bihar",
+        "Telangana",
+        "Andhra Pradesh",
+        "Uttar Pradesh"
+      ],
+      "districts": [
+        "Davangere",
+        "Perambalur",
+        "Begusarai",
+        "Karimnagar",
+        "Chhindwara"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "knee_high_vegetative",
+        "tasseling",
+        "silking",
+        "milk_dough",
+        "maturity"
+      ],
+      "disease_classes": [
+        "maize_turcicum_leaf_blight",
+        "maize_maydis_leaf_blight",
+        "maize_common_rust",
+        "maize_southern_rust",
+        "maize_downy_mildew",
+        "maize_streak_virus",
+        "maize_post_flowering_stalk_rot"
+      ],
+      "pest_classes": [
+        "maize_fall_armyworm_damage",
+        "maize_stem_borer_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency",
+        "phosphorus_deficiency",
+        "zinc_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "waterlogging_hypoxia",
+        "drought_stress"
+      ],
+      "healthy_condition": "maize_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iimr.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "barley",
+      "crop_name": "Barley",
+      "scientific_name": "Hordeum vulgare",
+      "category": "cereals_and_millets",
+      "priority_tier": 3,
+      "varieties": [
+        "BH-902",
+        "RD-2552",
+        "DWRB-137"
+      ],
+      "agricultural_regions": [
+        "North-Western Plains",
+        "Arid & Semi-Arid Plains"
+      ],
+      "states": [
+        "Rajasthan",
+        "Uttar Pradesh",
+        "Haryana",
+        "Punjab",
+        "Madhya Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "barley_stripe_rust",
+        "barley_net_blotch"
+      ],
+      "pest_classes": [
+        "cereal_aphid_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "salinity_stress"
+      ],
+      "healthy_condition": "barley_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iiwbr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "sorghum_jowar",
+      "crop_name": "Sorghum / Jowar",
+      "scientific_name": "Sorghum bicolor",
+      "category": "cereals_and_millets",
+      "priority_tier": 2,
+      "varieties": [
+        "CSH 16",
+        "M 35-1 (Maldandi)",
+        "CO 30"
+      ],
+      "agricultural_regions": [
+        "Deccan Plateau",
+        "Dryland Semi-Arid Regions"
+      ],
+      "states": [
+        "Maharashtra",
+        "Karnataka",
+        "Rajasthan",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Telangana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "sorghum_grain_mold",
+        "sorghum_anthracnose",
+        "sorghum_downy_mildew"
+      ],
+      "pest_classes": [
+        "sorghum_shoot_fly_damage",
+        "sorghum_stem_borer_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency",
+        "iron_chlorosis"
+      ],
+      "abiotic_stress_conditions": [
+        "drought_stress"
+      ],
+      "healthy_condition": "sorghum_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "pearl_millet_bajra",
+      "crop_name": "Pearl Millet / Bajra",
+      "scientific_name": "Pennisetum glaucum",
+      "category": "cereals_and_millets",
+      "priority_tier": 2,
+      "varieties": [
+        "HHB-67 Improved",
+        "RHB-177",
+        "ICMV 221"
+      ],
+      "agricultural_regions": [
+        "Arid Western Plains",
+        "Deccan Drylands"
+      ],
+      "states": [
+        "Rajasthan",
+        "Maharashtra",
+        "Gujarat",
+        "Haryana",
+        "Uttar Pradesh",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "bajra_downy_mildew",
+        "bajra_ergot",
+        "bajra_smut"
+      ],
+      "pest_classes": [
+        "shoot_fly_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "drought_stress",
+        "heat_stress"
+      ],
+      "healthy_condition": "pearl_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "finger_millet_ragi",
+      "crop_name": "Finger Millet / Ragi",
+      "scientific_name": "Eleusine coracana",
+      "category": "cereals_and_millets",
+      "priority_tier": 2,
+      "varieties": [
+        "GPU-28",
+        "CO 15",
+        "ML-365"
+      ],
+      "agricultural_regions": [
+        "Southern Plateau",
+        "Eastern Ghats",
+        "Himalayan Foothills"
+      ],
+      "states": [
+        "Karnataka",
+        "Tamil Nadu",
+        "Uttarakhand",
+        "Odisha",
+        "Maharashtra",
+        "Andhra Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "ragi_blast"
+      ],
+      "pest_classes": [
+        "stem_borer_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "drought_stress"
+      ],
+      "healthy_condition": "finger_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "foxtail_millet",
+      "crop_name": "Foxtail Millet",
+      "scientific_name": "Setaria italica",
+      "category": "cereals_and_millets",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Andhra Pradesh",
+        "Karnataka",
+        "Tamil Nadu",
+        "Rajasthan"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "millet_blast",
+        "millet_rust"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "foxtail_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "little_millet",
+      "crop_name": "Little Millet",
+      "scientific_name": "Panicum sumatrense",
+      "category": "cereals_and_millets",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Odisha",
+        "Tamil Nadu",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "millet_grain_smut"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "little_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "kodo_millet",
+      "crop_name": "Kodo Millet",
+      "scientific_name": "Paspalum scrobiculatum",
+      "category": "cereals_and_millets",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Chhattisgarh",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "millet_head_smut"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "kodo_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "barnyard_millet",
+      "crop_name": "Barnyard Millet",
+      "scientific_name": "Echinochloa frumentacea",
+      "category": "cereals_and_millets",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttarakhand",
+        "Tamil Nadu",
+        "Madhya Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "millet_smut"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "barnyard_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "proso_millet",
+      "crop_name": "Proso Millet",
+      "scientific_name": "Panicum miliaceum",
+      "category": "cereals_and_millets",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Bihar",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Uttar Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "millet_head_smut"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "proso_millet_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.millets.res.in/"
+      ]
+    },
+    {
+      "crop_id": "chickpea",
+      "crop_name": "Chickpea",
+      "scientific_name": "Cicer arietinum",
+      "category": "pulses_and_legumes",
+      "priority_tier": 2,
+      "varieties": [
+        "JG-11",
+        "Pusa-372",
+        "JAKI 9218"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Rajasthan",
+        "Karnataka",
+        "Uttar Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "chickpea_fusarium_wilt",
+        "chickpea_dry_root_rot",
+        "chickpea_ascochyta_blight"
+      ],
+      "pest_classes": [
+        "pod_borer_helicoverpa"
+      ],
+      "nutrient_deficiencies": [
+        "phosphorus_deficiency",
+        "boron_deficiency"
+      ],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "chickpea_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "pigeon_pea",
+      "crop_name": "Pigeon Pea / Red Gram",
+      "scientific_name": "Cajanus cajan",
+      "category": "pulses_and_legumes",
+      "priority_tier": 2,
+      "varieties": [
+        "ICPL 87119 (Asha)",
+        "LRG 41",
+        "CO (Rg) 7"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Karnataka",
+        "Madhya Pradesh",
+        "Uttar Pradesh",
+        "Gujarat",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pigeonpea_fusarium_wilt",
+        "pigeonpea_sterility_mosaic",
+        "pigeonpea_phytophthora_blight"
+      ],
+      "pest_classes": [
+        "pod_borer_helicoverpa",
+        "pod_fly_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "pigeon_pea_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "green_gram",
+      "crop_name": "Green Gram / Moong",
+      "scientific_name": "Vigna radiata",
+      "category": "pulses_and_legumes",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Rajasthan",
+        "Maharashtra",
+        "Karnataka",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Odisha"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pulse_yellow_mosaic_virus",
+        "pulse_powdery_mildew",
+        "pulse_cercospora_leaf_spot"
+      ],
+      "pest_classes": [
+        "whitefly_damage",
+        "pod_borer_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "green_gram_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "black_gram",
+      "crop_name": "Black Gram / Urad",
+      "scientific_name": "Vigna mungo",
+      "category": "pulses_and_legumes",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Uttar Pradesh",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Maharashtra"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Tamil Nadu Rice Fallow"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pulse_yellow_mosaic_virus",
+        "pulse_powdery_mildew",
+        "pulse_leaf_crinkle"
+      ],
+      "pest_classes": [
+        "whitefly_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "black_gram_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "lentil",
+      "crop_name": "Lentil",
+      "scientific_name": "Lens culinaris",
+      "category": "pulses_and_legumes",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Uttar Pradesh",
+        "Bihar",
+        "West Bengal"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "lentil_wilt",
+        "lentil_rust"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "lentil_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "field_pea",
+      "crop_name": "Field Pea",
+      "scientific_name": "Pisum sativum",
+      "category": "pulses_and_legumes",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "Madhya Pradesh",
+        "Bihar",
+        "Punjab"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pea_powdery_mildew",
+        "pea_rust"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "field_pea_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cowpea",
+      "crop_name": "Cowpea",
+      "scientific_name": "Vigna unguiculata",
+      "category": "pulses_and_legumes",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Rajasthan",
+        "Karnataka",
+        "Kerala",
+        "Tamil Nadu",
+        "Gujarat"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cowpea_mosaic_virus",
+        "cowpea_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cowpea_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "horse_gram",
+      "crop_name": "Horse Gram",
+      "scientific_name": "Macrotyloma uniflorum",
+      "category": "pulses_and_legumes",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Karnataka",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Odisha"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pulse_yellow_mosaic_virus"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "horse_gram_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "moth_bean",
+      "crop_name": "Moth Bean",
+      "scientific_name": "Vigna aconitifolia",
+      "category": "pulses_and_legumes",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Rajasthan",
+        "Gujarat",
+        "Haryana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pulse_yellow_mosaic_virus"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "moth_bean_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iipr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "groundnut",
+      "crop_name": "Groundnut",
+      "scientific_name": "Arachis hypogaea",
+      "category": "oilseed_crops",
+      "priority_tier": 1,
+      "varieties": [
+        "TAG-24",
+        "GG-20",
+        "TMV 7",
+        "VRI 2",
+        "Kadiri 6"
+      ],
+      "agricultural_regions": [
+        "Saurashtra",
+        "Rayalaseema",
+        "Tamil Nadu Red Soils",
+        "Deccan Plateau"
+      ],
+      "states": [
+        "Gujarat",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Rajasthan",
+        "Karnataka",
+        "Maharashtra"
+      ],
+      "districts": [
+        "Junagadh",
+        "Anantapur",
+        "Tiruvannamalai",
+        "Villupuram",
+        "Bikaner"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "emergence",
+        "vegetative",
+        "flowering_pegging",
+        "pod_development",
+        "maturity"
+      ],
+      "disease_classes": [
+        "groundnut_tikka_early_leaf_spot",
+        "groundnut_tikka_late_leaf_spot",
+        "groundnut_rust",
+        "groundnut_stem_rot",
+        "groundnut_collar_rot",
+        "groundnut_bud_necrosis"
+      ],
+      "pest_classes": [
+        "groundnut_leaf_miner",
+        "thrips_damage",
+        "aphid_damage"
+      ],
+      "nutrient_deficiencies": [
+        "calcium_deficiency",
+        "iron_chlorosis"
+      ],
+      "abiotic_stress_conditions": [
+        "drought_stress"
+      ],
+      "healthy_condition": "groundnut_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://dgr.icar.gov.in/",
+        "https://agritech.tnau.ac.in/",
+        "https://plantwiseplusknowledgebank.org/"
+      ]
+    },
+    {
+      "crop_id": "mustard",
+      "crop_name": "Mustard",
+      "scientific_name": "Brassica juncea",
+      "category": "oilseed_crops",
+      "priority_tier": 2,
+      "varieties": [
+        "Pusa Bold",
+        "RH-30",
+        "RH-749"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "Rajasthan",
+        "Madhya Pradesh",
+        "Haryana",
+        "Uttar Pradesh",
+        "Punjab",
+        "West Bengal"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "mustard_alternaria_blight",
+        "mustard_white_rust",
+        "mustard_powdery_mildew",
+        "mustard_downy_mildew"
+      ],
+      "pest_classes": [
+        "mustard_aphid_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "mustard_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://drmr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "rapeseed",
+      "crop_name": "Rapeseed",
+      "scientific_name": "Brassica rapa",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Assam",
+        "Bihar",
+        "West Bengal",
+        "Uttar Pradesh",
+        "Rajasthan"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "mustard_alternaria_blight",
+        "mustard_white_rust"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "rapeseed_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://drmr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "soybean",
+      "crop_name": "Soybean",
+      "scientific_name": "Glycine max",
+      "category": "oilseed_crops",
+      "priority_tier": 2,
+      "varieties": [
+        "JS 335",
+        "JS 95-60",
+        "MACS 1188"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Rajasthan",
+        "Karnataka",
+        "Telangana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "soybean_rhizoctonia_aerial_blight",
+        "soybean_charcoal_rot",
+        "soybean_mosaic_virus",
+        "soybean_rust"
+      ],
+      "pest_classes": [
+        "girdle_beetle_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "soybean_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iisrindore.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "sunflower",
+      "crop_name": "Sunflower",
+      "scientific_name": "Helianthus annuus",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Karnataka",
+        "Andhra Pradesh",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Punjab"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "sunflower_alternaria_blight",
+        "sunflower_necrosis_virus"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "sunflower_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iior.org.in/"
+      ]
+    },
+    {
+      "crop_id": "sesame",
+      "crop_name": "Sesame",
+      "scientific_name": "Sesamum indicum",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Madhya Pradesh",
+        "Rajasthan",
+        "Uttar Pradesh",
+        "Tamil Nadu",
+        "Gujarat"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "sesame_phyllody",
+        "sesame_phytophthora_blight"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "sesame_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iior.org.in/"
+      ]
+    },
+    {
+      "crop_id": "castor",
+      "crop_name": "Castor",
+      "scientific_name": "Ricinus communis",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Gujarat",
+        "Rajasthan",
+        "Andhra Pradesh",
+        "Telangana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "castor_botrytis_gray_mold",
+        "castor_wilt"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "castor_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iior.org.in/"
+      ]
+    },
+    {
+      "crop_id": "safflower",
+      "crop_name": "Safflower",
+      "scientific_name": "Carthamus tinctorius",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "safflower_alternaria_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "safflower_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iior.org.in/"
+      ]
+    },
+    {
+      "crop_id": "linseed",
+      "crop_name": "Linseed",
+      "scientific_name": "Linum usitatissimum",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Chhattisgarh",
+        "Uttar Pradesh",
+        "Bihar"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "linseed_rust",
+        "linseed_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "linseed_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iior.org.in/"
+      ]
+    },
+    {
+      "crop_id": "niger_seed",
+      "crop_name": "Niger Seed",
+      "scientific_name": "Guizotia abyssinica",
+      "category": "oilseed_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Odisha",
+        "Maharashtra",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "niger_alternaria_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "niger_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://icar-iior.org.in/"
+      ]
+    },
+    {
+      "crop_id": "cotton",
+      "crop_name": "Cotton",
+      "scientific_name": "Gossypium hirsutum",
+      "category": "commercial_and_fibre_crops",
+      "priority_tier": 1,
+      "varieties": [
+        "MCU 5",
+        "Suraj",
+        "Bt Cotton Hybrids (regionally approved)"
+      ],
+      "agricultural_regions": [
+        "Vidarbha & Marathwada",
+        "Saurashtra",
+        "Punjab-Haryana Belt",
+        "Deccan Black Soil Belt"
+      ],
+      "states": [
+        "Gujarat",
+        "Maharashtra",
+        "Telangana",
+        "Andhra Pradesh",
+        "Punjab",
+        "Haryana",
+        "Rajasthan",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "districts": [
+        "Yavatmal",
+        "Amravati",
+        "Rajkot",
+        "Bathinda",
+        "Sirsa",
+        "Adilabad",
+        "Guntur"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Tamil Nadu Winter Irrigated",
+        "Tamil Nadu Summer"
+      ],
+      "growth_stages": [
+        "seedling",
+        "squaring",
+        "flowering",
+        "boll_formation",
+        "boll_opening"
+      ],
+      "disease_classes": [
+        "cotton_bacterial_blight",
+        "cotton_alternaria_leaf_spot",
+        "cotton_grey_mildew",
+        "cotton_fusarium_wilt",
+        "cotton_verticillium_wilt",
+        "cotton_leaf_curl_disease"
+      ],
+      "pest_classes": [
+        "cotton_pink_bollworm_damage",
+        "cotton_whitefly_damage",
+        "cotton_jassid_damage"
+      ],
+      "nutrient_deficiencies": [
+        "magnesium_deficiency_reddening",
+        "nitrogen_deficiency",
+        "potassium_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "leaf_reddening_abiotic",
+        "waterlogging_hypoxia"
+      ],
+      "healthy_condition": "cotton_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cicr.org.in/",
+        "https://agritech.tnau.ac.in/",
+        "https://plantwiseplusknowledgebank.org/"
+      ]
+    },
+    {
+      "crop_id": "sugarcane",
+      "crop_name": "Sugarcane",
+      "scientific_name": "Saccharum officinarum",
+      "category": "commercial_and_fibre_crops",
+      "priority_tier": 1,
+      "varieties": [
+        "Co 86032",
+        "Co 0238",
+        "CoLk 94184"
+      ],
+      "agricultural_regions": [
+        "Upper & Middle Gangetic Plains",
+        "Peninsular Cane Belt",
+        "Cauvery & Godavari Deltas"
+      ],
+      "states": [
+        "Uttar Pradesh",
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu",
+        "Gujarat",
+        "Bihar",
+        "Andhra Pradesh"
+      ],
+      "districts": [
+        "Muzaffarnagar",
+        "Kolhapur",
+        "Belagavi",
+        "Erode",
+        "Cuddalore"
+      ],
+      "growing_seasons": [
+        "Adsali",
+        "Pre-seasonal",
+        "Suru",
+        "Spring"
+      ],
+      "growth_stages": [
+        "germination",
+        "tillering",
+        "grand_growth",
+        "ripening_maturity"
+      ],
+      "disease_classes": [
+        "sugarcane_red_rot",
+        "sugarcane_smut",
+        "sugarcane_wilt",
+        "sugarcane_rust",
+        "sugarcane_sett_rot",
+        "sugarcane_grassy_shoot_disease",
+        "sugarcane_pokkah_boeng"
+      ],
+      "pest_classes": [
+        "sugarcane_early_shoot_borer",
+        "sugarcane_internode_borer"
+      ],
+      "nutrient_deficiencies": [
+        "iron_chlorosis",
+        "nitrogen_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "drought_stress",
+        "waterlogging_hypoxia"
+      ],
+      "healthy_condition": "sugarcane_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://sugarcane.icar.gov.in/",
+        "https://agritech.tnau.ac.in/",
+        "https://plantwiseplusknowledgebank.org/"
+      ]
+    },
+    {
+      "crop_id": "jute",
+      "crop_name": "Jute",
+      "scientific_name": "Corchorus olitorius",
+      "category": "commercial_and_fibre_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Bihar",
+        "Assam",
+        "Odisha"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "jute_stem_rot",
+        "jute_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "jute_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://crijaf.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "tobacco",
+      "crop_name": "Tobacco",
+      "scientific_name": "Nicotiana tabacum",
+      "category": "commercial_and_fibre_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Andhra Pradesh",
+        "Gujarat",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "tobacco_mosaic_virus",
+        "tobacco_black_shank"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "tobacco_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://ctri.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "tomato",
+      "crop_name": "Tomato",
+      "scientific_name": "Solanum lycopersicum",
+      "category": "vegetables",
+      "priority_tier": 1,
+      "varieties": [
+        "Arka Rakshak",
+        "Arka Samrat",
+        "PKM 1",
+        "Pusa Ruby"
+      ],
+      "agricultural_regions": [
+        "Southern Plateau",
+        "Deccan Vegetable Belt",
+        "Eastern & Central Plains"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Madhya Pradesh",
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra",
+        "Gujarat",
+        "Odisha",
+        "Telangana"
+      ],
+      "districts": [
+        "Kolar",
+        "Madanapalle",
+        "Krishnagiri",
+        "Dharmapuri",
+        "Nashik",
+        "Pune"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "nursery_seedling",
+        "vegetative",
+        "flowering",
+        "fruit_set",
+        "ripening"
+      ],
+      "disease_classes": [
+        "tomato_early_blight",
+        "tomato_late_blight",
+        "tomato_bacterial_spot",
+        "tomato_bacterial_wilt",
+        "tomato_leaf_mold",
+        "tomato_septoria_leaf_spot",
+        "tomato_yellow_leaf_curl_virus",
+        "tomato_mosaic_disease",
+        "tomato_fusarium_wilt",
+        "tomato_anthracnose"
+      ],
+      "pest_classes": [
+        "tomato_fruit_borer",
+        "whitefly_damage",
+        "leaf_miner_damage"
+      ],
+      "nutrient_deficiencies": [
+        "calcium_deficiency_blossom_end_rot",
+        "magnesium_deficiency",
+        "nitrogen_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "sunscald",
+        "heat_stress"
+      ],
+      "healthy_condition": "tomato_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/",
+        "https://agritech.tnau.ac.in/",
+        "https://icar.org.in/"
+      ]
+    },
+    {
+      "crop_id": "chilli",
+      "crop_name": "Chilli",
+      "scientific_name": "Capsicum annuum",
+      "category": "vegetables",
+      "priority_tier": 1,
+      "varieties": [
+        "Guntur Sannam (S4)",
+        "Byadgi",
+        "CO 4",
+        "K1"
+      ],
+      "agricultural_regions": [
+        "Guntur-Prakasam Belt",
+        "Northern Karnataka",
+        "Southern Tamil Nadu",
+        "Central India"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Telangana",
+        "Karnataka",
+        "Madhya Pradesh",
+        "Tamil Nadu",
+        "Maharashtra",
+        "Odisha"
+      ],
+      "districts": [
+        "Guntur",
+        "Khammam",
+        "Haveri",
+        "Ramanathapuram",
+        "Thoothukudi"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "nursery",
+        "vegetative",
+        "flowering",
+        "green_fruit",
+        "red_ripening"
+      ],
+      "disease_classes": [
+        "chilli_anthracnose_dieback",
+        "chilli_powdery_mildew",
+        "chilli_leaf_curl_virus",
+        "chilli_bacterial_leaf_spot",
+        "chilli_damping_off",
+        "chilli_phytophthora_blight"
+      ],
+      "pest_classes": [
+        "chilli_thrips_damage",
+        "chilli_mite_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency",
+        "calcium_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "flower_drop_heat_stress"
+      ],
+      "healthy_condition": "chilli_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "brinjal",
+      "crop_name": "Brinjal / Eggplant",
+      "scientific_name": "Solanum melongena",
+      "category": "vegetables",
+      "priority_tier": 1,
+      "varieties": [
+        "Arka Keshav",
+        "Pusa Purple Long",
+        "CO 2"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Odisha",
+        "Gujarat",
+        "Bihar",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Karnataka",
+        "Andhra Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "brinjal_phomopsis_blight",
+        "brinjal_bacterial_wilt",
+        "brinjal_little_leaf"
+      ],
+      "pest_classes": [
+        "brinjal_fruit_and_shoot_borer",
+        "leafhopper_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "drought_stress"
+      ],
+      "healthy_condition": "brinjal_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "potato",
+      "crop_name": "Potato",
+      "scientific_name": "Solanum tuberosum",
+      "category": "vegetables",
+      "priority_tier": 1,
+      "varieties": [
+        "Kufri Jyoti",
+        "Kufri Bahar",
+        "Kufri Pukhraj",
+        "Kufri Chipsona-1"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "West Bengal",
+        "Bihar",
+        "Gujarat",
+        "Madhya Pradesh",
+        "Punjab",
+        "Tamil Nadu (Nilgiris)"
+      ],
+      "districts": [
+        "Agra",
+        "Hooghly",
+        "Nalanda",
+        "Banaskantha",
+        "Jalandhar",
+        "Ooty"
+      ],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif (Hills)"
+      ],
+      "growth_stages": [
+        "sprouting",
+        "vegetative",
+        "tuber_initiation",
+        "tuber_bulking",
+        "maturity"
+      ],
+      "disease_classes": [
+        "potato_early_blight",
+        "potato_late_blight",
+        "potato_black_scurf",
+        "potato_bacterial_wilt",
+        "potato_common_scab",
+        "potato_viral_disease"
+      ],
+      "pest_classes": [
+        "potato_tuber_moth",
+        "aphid_damage"
+      ],
+      "nutrient_deficiencies": [
+        "nitrogen_deficiency",
+        "potassium_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "frost_injury",
+        "waterlogging_hypoxia"
+      ],
+      "healthy_condition": "potato_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cpri.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "bellpepper",
+      "crop_name": "Bell Pepper / Capsicum",
+      "scientific_name": "Capsicum annuum",
+      "category": "vegetables",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Karnataka",
+        "Himachal Pradesh",
+        "Maharashtra",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "bellpepper_bacterial_spot",
+        "bellpepper_rotten_phytophthora"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "bellpepper_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "onion",
+      "crop_name": "Onion",
+      "scientific_name": "Allium cepa",
+      "category": "vegetables",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Madhya Pradesh",
+        "Karnataka",
+        "Gujarat",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Late Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "onion_purple_blotch",
+        "onion_stemphylium_blight"
+      ],
+      "pest_classes": [
+        "onion_thrips_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "onion_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://dogr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "garlic",
+      "crop_name": "Garlic",
+      "scientific_name": "Allium sativum",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Rajasthan",
+        "Uttar Pradesh",
+        "Gujarat"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "garlic_purple_blotch"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "garlic_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://dogr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "okra",
+      "crop_name": "Okra / Bhindi",
+      "scientific_name": "Abelmoschus esculentus",
+      "category": "vegetables",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Gujarat",
+        "West Bengal",
+        "Bihar",
+        "Maharashtra",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "okra_yellow_vein_mosaic_virus",
+        "okra_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "okra_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cabbage",
+      "crop_name": "Cabbage",
+      "scientific_name": "Brassica oleracea var. capitata",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Odisha",
+        "Bihar",
+        "Assam",
+        "Maharashtra",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif (Hills)"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "crucifer_black_rot",
+        "crucifer_clubroot"
+      ],
+      "pest_classes": [
+        "diamondback_moth_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cabbage_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cauliflower",
+      "crop_name": "Cauliflower",
+      "scientific_name": "Brassica oleracea var. botrytis",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Bihar",
+        "Madhya Pradesh",
+        "Odisha",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "crucifer_black_rot",
+        "crucifer_alternaria_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cauliflower_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cucumber",
+      "crop_name": "Cucumber",
+      "scientific_name": "Cucumis sativus",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Haryana",
+        "Karnataka",
+        "Maharashtra",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Zaid",
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_downy_mildew",
+        "cucurbit_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cucumber_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "bitter_gourd",
+      "crop_name": "Bitter Gourd",
+      "scientific_name": "Momordica charantia",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Kerala",
+        "Tamil Nadu",
+        "Uttar Pradesh",
+        "Odisha"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_downy_mildew",
+        "cucurbit_mosaic_virus"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "bitter_gourd_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "bottle_gourd",
+      "crop_name": "Bottle Gourd",
+      "scientific_name": "Lagenaria siceraria",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Bihar",
+        "Uttar Pradesh",
+        "Punjab",
+        "Maharashtra",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_powdery_mildew",
+        "cucurbit_downy_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "bottle_gourd_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "ridge_gourd",
+      "crop_name": "Ridge Gourd",
+      "scientific_name": "Luffa acutangula",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Maharashtra",
+        "West Bengal"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_downy_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "ridge_gourd_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "pumpkin",
+      "crop_name": "Pumpkin",
+      "scientific_name": "Cucurbita moschata",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Odisha",
+        "Madhya Pradesh",
+        "Uttar Pradesh",
+        "West Bengal",
+        "Kerala"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_powdery_mildew",
+        "cucurbit_mosaic_virus"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "pumpkin_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "watermelon",
+      "crop_name": "Watermelon",
+      "scientific_name": "Citrullus lanatus",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "Andhra Pradesh",
+        "Tamil Nadu",
+        "Karnataka",
+        "Maharashtra"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Zaid",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_anthracnose",
+        "cucurbit_fusarium_wilt"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "watermelon_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "muskmelon",
+      "crop_name": "Muskmelon",
+      "scientific_name": "Cucumis melo",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "Punjab",
+        "Andhra Pradesh",
+        "Maharashtra"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cucurbit_downy_mildew",
+        "cucurbit_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "muskmelon_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "carrot",
+      "crop_name": "Carrot",
+      "scientific_name": "Daucus carota",
+      "category": "vegetables",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Haryana",
+        "Punjab",
+        "Uttar Pradesh",
+        "Tamil Nadu (Nilgiris)",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif (Hills)"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "carrot_root_rot_cavity_spot",
+        "carrot_alternaria_leaf_blight"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "carrot_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "radish",
+      "crop_name": "Radish",
+      "scientific_name": "Raphanus sativus",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Haryana",
+        "Punjab",
+        "Tamil Nadu",
+        "Bihar"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "crucifer_white_rust",
+        "crucifer_alternaria_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "radish_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "beetroot",
+      "crop_name": "Beetroot",
+      "scientific_name": "Beta vulgaris",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Tamil Nadu",
+        "Karnataka",
+        "Maharashtra",
+        "Haryana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi",
+        "Kharif (Hills)"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "beet_cercospora_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "beetroot_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "spinach",
+      "crop_name": "Spinach / Palak",
+      "scientific_name": "Spinacia oleracea",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Uttar Pradesh",
+        "Punjab",
+        "Gujarat"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "spinach_downy_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "spinach_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "amaranthus",
+      "crop_name": "Amaranthus",
+      "scientific_name": "Amaranthus tricolor",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Tamil Nadu",
+        "Karnataka",
+        "Andhra Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "amaranthus_leaf_blight_rhizoctonia",
+        "amaranthus_white_rust"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "amaranthus_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "beans",
+      "crop_name": "French / Cluster Beans",
+      "scientific_name": "Phaseolus vulgaris",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Karnataka",
+        "Tamil Nadu",
+        "Maharashtra",
+        "Himachal Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "bean_rust",
+        "bean_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "beans_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "peas",
+      "crop_name": "Garden Pea",
+      "scientific_name": "Pisum sativum",
+      "category": "vegetables",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "Madhya Pradesh",
+        "Punjab",
+        "Himachal Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "pea_powdery_mildew",
+        "pea_rust"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "peas_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://iivr.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cassava",
+      "crop_name": "Cassava / Tapioca",
+      "scientific_name": "Manihot esculenta",
+      "category": "vegetables",
+      "priority_tier": 2,
+      "varieties": [
+        "Sree Athulya",
+        "CO 2",
+        "H-226"
+      ],
+      "agricultural_regions": [],
+      "states": [
+        "Tamil Nadu",
+        "Kerala",
+        "Andhra Pradesh"
+      ],
+      "districts": [
+        "Salem",
+        "Namakkal",
+        "Dharmapuri",
+        "Thiruvananthapuram"
+      ],
+      "growing_seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cassava_mosaic_disease",
+        "cassava_bacterial_blight",
+        "cassava_brown_streak_disease",
+        "cassava_green_mottle"
+      ],
+      "pest_classes": [
+        "whitefly_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cassava_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://ctcri.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "coconut",
+      "crop_name": "Coconut",
+      "scientific_name": "Cocos nucifera",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Tamil Nadu",
+        "Karnataka",
+        "Andhra Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "seedling",
+        "juvenile",
+        "bearing"
+      ],
+      "disease_classes": [
+        "coconut_thanjavur_wilt",
+        "coconut_bud_rot",
+        "coconut_root_wilt"
+      ],
+      "pest_classes": [
+        "coconut_rhinoceros_beetle",
+        "coconut_eriophyid_mite"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "coconut_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cpcri.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "arecanut",
+      "crop_name": "Arecanut",
+      "scientific_name": "Areca catechu",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Karnataka",
+        "Kerala",
+        "Assam",
+        "West Bengal"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "juvenile",
+        "bearing"
+      ],
+      "disease_classes": [
+        "arecanut_fruit_rot_koleroga",
+        "arecanut_yellow_leaf_disease"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "arecanut_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cpcri.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "tea",
+      "crop_name": "Tea",
+      "scientific_name": "Camellia sinensis",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Assam",
+        "West Bengal",
+        "Tamil Nadu (Nilgiris)",
+        "Kerala"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "pruning",
+        "flushing"
+      ],
+      "disease_classes": [
+        "tea_blister_blight",
+        "tea_grey_blight"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "tea_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.tocklai.org/"
+      ]
+    },
+    {
+      "crop_id": "coffee",
+      "crop_name": "Coffee",
+      "scientific_name": "Coffea arabica",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Karnataka",
+        "Kerala",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "flowering",
+        "berry_development",
+        "ripening"
+      ],
+      "disease_classes": [
+        "coffee_leaf_rust",
+        "coffee_black_rot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "coffee_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://coffeeboard.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "rubber",
+      "crop_name": "Rubber",
+      "scientific_name": "Hevea brasiliensis",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Tripura",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "immature",
+        "tapping"
+      ],
+      "disease_classes": [
+        "rubber_abnormal_leaf_fall",
+        "rubber_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "rubber_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://rubberboard.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "black_pepper",
+      "crop_name": "Black Pepper",
+      "scientific_name": "Piper nigrum",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "vegetative",
+        "spike_initiation",
+        "berry_maturity"
+      ],
+      "disease_classes": [
+        "pepper_quick_wilt_phytophthora",
+        "pepper_pollu_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "black_pepper_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://spices.res.in/"
+      ]
+    },
+    {
+      "crop_id": "cardamom",
+      "crop_name": "Cardamom",
+      "scientific_name": "Elettaria cardamomum",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Karnataka",
+        "Tamil Nadu",
+        "Sikkim"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "vegetative",
+        "panicle_emergence",
+        "capsule_maturity"
+      ],
+      "disease_classes": [
+        "cardamom_capsule_rot_azhukal",
+        "cardamom_katte_mosaic"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cardamom_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://spices.res.in/"
+      ]
+    },
+    {
+      "crop_id": "turmeric",
+      "crop_name": "Turmeric",
+      "scientific_name": "Curcuma longa",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Telangana",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Andhra Pradesh",
+        "Odisha"
+      ],
+      "districts": [
+        "Erode",
+        "Salem",
+        "Nizamabad",
+        "Sangli"
+      ],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "sprouting",
+        "vegetative",
+        "rhizome_development",
+        "maturity"
+      ],
+      "disease_classes": [
+        "turmeric_rhizome_rot",
+        "turmeric_leaf_blotch",
+        "turmeric_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "turmeric_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://spices.res.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "ginger",
+      "crop_name": "Ginger",
+      "scientific_name": "Zingiber officinale",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Karnataka",
+        "Meghalaya",
+        "Odisha",
+        "Sikkim"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Kharif"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "ginger_soft_rot",
+        "ginger_bacterial_wilt"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "ginger_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://spices.res.in/"
+      ]
+    },
+    {
+      "crop_id": "coriander",
+      "crop_name": "Coriander",
+      "scientific_name": "Coriandrum sativum",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Madhya Pradesh",
+        "Rajasthan",
+        "Gujarat",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "coriander_stem_gall",
+        "coriander_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "coriander_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcss.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cumin",
+      "crop_name": "Cumin",
+      "scientific_name": "Cuminum cyminum",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Gujarat",
+        "Rajasthan"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "cumin_alternaria_blight",
+        "cumin_fusarium_wilt"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cumin_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcss.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "fennel",
+      "crop_name": "Fennel",
+      "scientific_name": "Foeniculum vulgare",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Gujarat",
+        "Rajasthan"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "fennel_ramularia_blight"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "fennel_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcss.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "fenugreek",
+      "crop_name": "Fenugreek / Methi",
+      "scientific_name": "Trigonella foenum-graecum",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Rajasthan",
+        "Madhya Pradesh",
+        "Gujarat",
+        "Uttar Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Rabi"
+      ],
+      "growth_stages": [
+        "seedling",
+        "vegetative",
+        "flowering",
+        "fruiting_or_grain_filling",
+        "maturity"
+      ],
+      "disease_classes": [
+        "fenugreek_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "fenugreek_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcss.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "clove",
+      "crop_name": "Clove",
+      "scientific_name": "Syzygium aromaticum",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Tamil Nadu (Kanyakumari)",
+        "Kerala",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "juvenile",
+        "bearing"
+      ],
+      "disease_classes": [
+        "clove_leaf_rot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "clove_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://spices.res.in/"
+      ]
+    },
+    {
+      "crop_id": "nutmeg",
+      "crop_name": "Nutmeg",
+      "scientific_name": "Myristica fragrans",
+      "category": "plantation_and_spice_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Tamil Nadu",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "juvenile",
+        "bearing"
+      ],
+      "disease_classes": [
+        "nutmeg_fruit_rot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "nutmeg_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://spices.res.in/"
+      ]
+    },
+    {
+      "crop_id": "banana",
+      "crop_name": "Banana",
+      "scientific_name": "Musa spp.",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 1,
+      "varieties": [
+        "Grand Naine (G9)",
+        "Poovan",
+        "Rasthali",
+        "Nendran",
+        "Robusta"
+      ],
+      "agricultural_regions": [
+        "Cauvery Delta",
+        "Jalgaon Banana Belt",
+        "Central Gujarat",
+        "Godavari Basin"
+      ],
+      "states": [
+        "Tamil Nadu",
+        "Maharashtra",
+        "Gujarat",
+        "Andhra Pradesh",
+        "Karnataka",
+        "Kerala",
+        "Bihar"
+      ],
+      "districts": [
+        "Tiruchirappalli",
+        "Theni",
+        "Jalgaon",
+        "Anand",
+        "Erode"
+      ],
+      "growing_seasons": [
+        "Perennial / Year-round"
+      ],
+      "growth_stages": [
+        "planting_sucker",
+        "vegetative",
+        "shooting_flowering",
+        "bunch_development",
+        "harvest"
+      ],
+      "disease_classes": [
+        "banana_sigatoka_leaf_spot",
+        "banana_panama_fusarium_wilt",
+        "banana_bacterial_wilt",
+        "banana_bunchy_top_virus",
+        "banana_anthracnose_fruit_rot"
+      ],
+      "pest_classes": [
+        "banana_rhizome_weevil",
+        "banana_pseudostem_weevil",
+        "aphid_vector"
+      ],
+      "nutrient_deficiencies": [
+        "potassium_deficiency",
+        "nitrogen_deficiency",
+        "boron_deficiency"
+      ],
+      "abiotic_stress_conditions": [
+        "wind_lodging",
+        "waterlogging_hypoxia"
+      ],
+      "healthy_condition": "banana_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcb.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "mango",
+      "crop_name": "Mango",
+      "scientific_name": "Mangifera indica",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "Andhra Pradesh",
+        "Karnataka",
+        "Bihar",
+        "Gujarat",
+        "Tamil Nadu",
+        "Maharashtra"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "vegetative_flush",
+        "flowering",
+        "fruit_set",
+        "maturity"
+      ],
+      "disease_classes": [
+        "mango_anthracnose",
+        "mango_powdery_mildew",
+        "mango_malformation"
+      ],
+      "pest_classes": [
+        "mango_hopper_damage"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "mango_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cish.icar.gov.in/",
+        "https://agritech.tnau.ac.in/"
+      ]
+    },
+    {
+      "crop_id": "grapes",
+      "crop_name": "Grapes",
+      "scientific_name": "Vitis vinifera",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "pruning",
+        "flowering",
+        "berry_development",
+        "ripening"
+      ],
+      "disease_classes": [
+        "grape_downy_mildew",
+        "grape_powdery_mildew",
+        "grape_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "grapes_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcgrapes.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "citrus",
+      "crop_name": "Citrus (Sweet Orange / Acid Lime / Mandarin)",
+      "scientific_name": "Citrus spp.",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Andhra Pradesh",
+        "Maharashtra",
+        "Madhya Pradesh",
+        "Punjab",
+        "Tamil Nadu",
+        "Telangana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "flush",
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "citrus_canker",
+        "citrus_tristeza_virus",
+        "citrus_gummosis_phytophthora"
+      ],
+      "pest_classes": [
+        "citrus_leaf_miner",
+        "citrus_psylla"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "citrus_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://ccri.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "guava",
+      "crop_name": "Guava",
+      "scientific_name": "Psidium guajava",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Uttar Pradesh",
+        "Madhya Pradesh",
+        "Bihar",
+        "Maharashtra",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "guava_wilt",
+        "guava_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "guava_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cish.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "papaya",
+      "crop_name": "Papaya",
+      "scientific_name": "Carica papaya",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Gujarat",
+        "Andhra Pradesh",
+        "Madhya Pradesh",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "papaya_ringspot_virus",
+        "papaya_leaf_curl_virus",
+        "papaya_foot_rot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "papaya_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "pomegranate",
+      "crop_name": "Pomegranate",
+      "scientific_name": "Punica granatum",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Gujarat",
+        "Karnataka",
+        "Andhra Pradesh",
+        "Rajasthan"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Ambia",
+        "Mrig",
+        "Hasta Bahar"
+      ],
+      "growth_stages": [
+        "flowering",
+        "fruit_development",
+        "ripening"
+      ],
+      "disease_classes": [
+        "pomegranate_bacterial_blight",
+        "pomegranate_fusarium_wilt"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "pomegranate_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrcpomegranate.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "apple",
+      "crop_name": "Apple",
+      "scientific_name": "Malus domestica",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 2,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Jammu and Kashmir",
+        "Himachal Pradesh",
+        "Uttarakhand",
+        "Arunachal Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Temperate Spring-Autumn"
+      ],
+      "growth_stages": [
+        "bud_break",
+        "pink_bud_flowering",
+        "fruit_development",
+        "harvest"
+      ],
+      "disease_classes": [
+        "apple_scab",
+        "apple_black_rot",
+        "apple_cedar_rust",
+        "apple_postharvest_rot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "apple_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cith.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "cherry",
+      "crop_name": "Cherry",
+      "scientific_name": "Prunus avium",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Jammu and Kashmir",
+        "Himachal Pradesh",
+        "Uttarakhand"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Temperate Spring-Summer"
+      ],
+      "growth_stages": [
+        "bud_break",
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "cherry_powdery_mildew"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "cherry_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://cith.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "sapota",
+      "crop_name": "Sapota / Chiku",
+      "scientific_name": "Manilkara zapota",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Gujarat",
+        "Maharashtra",
+        "Karnataka",
+        "Tamil Nadu",
+        "Andhra Pradesh"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "sapota_leaf_spot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "sapota_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "jackfruit",
+      "crop_name": "Jackfruit",
+      "scientific_name": "Artocarpus heterophyllus",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Kerala",
+        "Tamil Nadu",
+        "Karnataka",
+        "West Bengal",
+        "Assam",
+        "Tripura"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "jackfruit_rhizopus_fruit_rot"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "jackfruit_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "pineapple",
+      "crop_name": "Pineapple",
+      "scientific_name": "Ananas comosus",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "West Bengal",
+        "Assam",
+        "Kerala",
+        "Tripura",
+        "Karnataka"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "pineapple_heart_rot_phytophthora"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "pineapple_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    },
+    {
+      "crop_id": "litchi",
+      "crop_name": "Litchi",
+      "scientific_name": "Litchi chinensis",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Bihar",
+        "West Bengal",
+        "Uttarakhand",
+        "Assam",
+        "Punjab"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "panicle_emergence",
+        "fruit_development"
+      ],
+      "disease_classes": [
+        "litchi_fruit_rot"
+      ],
+      "pest_classes": [
+        "litchi_mite"
+      ],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "litchi_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://nrclitchi.icar.gov.in/"
+      ]
+    },
+    {
+      "crop_id": "custard_apple",
+      "crop_name": "Custard Apple / Sitaphal",
+      "scientific_name": "Annona squamosa",
+      "category": "fruits_and_horticultural_crops",
+      "priority_tier": 3,
+      "varieties": [],
+      "agricultural_regions": [],
+      "states": [
+        "Maharashtra",
+        "Madhya Pradesh",
+        "Gujarat",
+        "Andhra Pradesh",
+        "Telangana"
+      ],
+      "districts": [],
+      "growing_seasons": [
+        "Perennial"
+      ],
+      "growth_stages": [
+        "flowering",
+        "fruiting"
+      ],
+      "disease_classes": [
+        "custard_apple_anthracnose"
+      ],
+      "pest_classes": [],
+      "nutrient_deficiencies": [],
+      "abiotic_stress_conditions": [],
+      "healthy_condition": "custard_apple_healthy",
+      "unknown_condition": "unknown_or_unsupported",
+      "references": [
+        "https://www.iihr.res.in/"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+node_modules/
+tf_env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.deepeval/
+.env
+.env.local
+.env.*.local
+.kaggle/
+archive (5)/
+*log*.txt
+*.zip
+*.tar
+*.tar.gz
+*.pt
+*.pth
+*.joblib
+*.pkl
+*.onnx
+AGRIMATE_DATA/
+AGRIMATE_MODELS/
+mlruns/
+dist/
+build/

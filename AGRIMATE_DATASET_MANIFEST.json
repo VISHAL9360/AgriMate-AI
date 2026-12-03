@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "1.0.0",
+  "generated_at_utc": "2026-12-02T16:04:43.979101+00:00",
+  "git_commit": "1cefac6d",
+  "runtime_capabilities": {
+    "python_version": "3.13.3",
+    "os": "Windows 11",
+    "disk": {
+      "path_checked": "D:\\AGRIMATE_DATA",
+      "free_gb": 17.57,
+      "total_gb": 89.01,
+      "required_min_free_gb": 2.0,
+      "ok": true,
+      "reason": null
+    },
+    "dvc_installed": false,
+    "cuda_gpu_available": false,
+    "gpu_devices": [],
+    "libraries": {
+      "numpy": true,
+      "pandas": true,
+      "PIL": true,
+      "cv2": true,
+      "pydantic": true,
+      "sklearn": true,
+      "yaml": true,
+      "requests": true,
+      "torch": true,
+      "tensorflow": false,
+      "albumentations": false,
+      "imagehash": false
+    }
+  },
+  "counts": {
+    "total_images": 67070,
+    "verified_expert_images": 0,
+    "indian_field_images": 0,
+    "usable_images": 64725,
+    "excluded_unusable_images": 2345,
+    "splits": {
+      "train": 45307,
+      "validation": 9709,
+      "test": 9709,
+      "external_test": 0
+    }
+  },
+  "quality_summary": {
+    "acceptable": 61052,
+    "needs_review": 3673,
+    "unusable": 2345,
+    "duplicate_pairs": 17643
+  },
+  "leakage_check": {
+    "passed": true,
+    "violation_count": 0,
+    "violations": []
+  },
+  "dvc_integration": {
+    "dvc_cli_available": false,
+    "status": "dvc_not_installed_json_manifest_active",
+    "recommended_commands": [
+      "dvc init",
+      "dvc add AGRIMATE_DATA"
+    ]
+  },
+  "file_sha256_checksums": {
+    "D:\\AGRIMATE_DATA\\metadata\\crop_registry.json": "e47410ba0a89b1c0826091460bd9d8da5ea34ced4ee08a2087ba365c801586f0",
+    "D:\\AGRIMATE_DATA\\metadata\\disease_registry.json": "0c15c93f588258f012c6c96ab221b8bbc39bbb9fc3b19143c820d3021073b745",
+    "D:\\AGRIMATE_DATA\\metadata\\pest_registry.json": "990182094f5962e66b3c136900ebfd6ac4a80705f7332556fc156d5b89a3d543",
+    "D:\\AGRIMATE_DATA\\metadata\\deficiency_registry.json": "3c6ae83d37b97958f45d733ed893d0cbdd14452c8b058e5a104a4228eca9c962",
+    "D:\\AGRIMATE_DATA\\metadata\\images_metadata.jsonl": "4ae09eaff2eeded8e121a95ccc3ded764d7507bda80fec85e8dff1776b0e6ee2",
+    "D:\\AGRIMATE_DATA\\splits\\train.csv": "9a8bf3f899198940e2c752b2ac51d7ad07105b4e99d975e7b2e94810473771ca",
+    "D:\\AGRIMATE_DATA\\splits\\validation.csv": "7c01193f5d105e455da104e9e31c56427f84b367f2f5b345476a0a5f14aa2abb",
+    "D:\\AGRIMATE_DATA\\splits\\test.csv": "c0a219d353c7af9a0aaee921e2e6588382aa1e02c790d0b34bf86edcafc965d2",
+    "D:\\AGRIMATE_DATA\\splits\\external_test.csv": "797b9ef934a0a8e680580ab39cfdd1f4bb378b8908619472c21ec61b8e85bfa2"
+  }
+}

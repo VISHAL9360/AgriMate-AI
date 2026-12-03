@@ -1,0 +1,10 @@
+agrimate:
+  ml:
+    base-url: ${AGRIMATE_ML_URL:http://127.0.0.1:8000}
+    api-key: ${ML_API_KEY:}
+    timeout-ms: 12000
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
