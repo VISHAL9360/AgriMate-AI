@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { requireAuth } from '../middleware/auth.js';
+import { isDbConnected } from '../middleware/dbGuard.js';
 import User from '../models/User.js';
-import { analyzeDiseaseImage, SOIL_MOCK_META } from '../utils/diseaseMl.js';
+import { analyzeDiseaseImage, analyzeSoilImage, SOIL_MOCK_META } from '../utils/diseaseMl.js';
 import { buildFreshness } from '../utils/freshness.js';
 import { recordAudit } from '../utils/audit.js';
 
@@ -54,7 +55,7 @@ function pickVariant(items, seed = 0) {
 router.post('/disease', requireAuth, upload.single('image'), async (req, res) => {
   if (!req.file && !req.body?.image) return res.status(400).json({ error: 'Image is required' });
 
-  const user = await User.findById(req.user.id).select('location').lean();
+  const user = isDbConnected() ? await User.findById(req.user.id).select('location').lean() : null;
   const loc = [user?.location?.district, user?.location?.state].filter(Boolean).join(', ');
   const analyzed = await analyzeDiseaseImage(req, { location: loc });
 
@@ -97,12 +98,14 @@ router.post('/disease', requireAuth, upload.single('image'), async (req, res) =>
     analyzedAt: new Date().toISOString(),
   };
 
-  try {
-    const { gradcamOverlay: _omittedFromHistory, ...historySnapshot } = result;
-    await User.findByIdAndUpdate(req.user.id, {
-      $push: { analysisHistory: { $each: [{ type: 'disease', result: historySnapshot, createdAt: new Date() }], $slice: -50 } },
-    });
-  } catch { /* non-blocking */ }
+  if (isDbConnected()) {
+    try {
+      const { gradcamOverlay: _omittedFromHistory, ...historySnapshot } = result;
+      await User.findByIdAndUpdate(req.user.id, {
+        $push: { analysisHistory: { $each: [{ type: 'disease', result: historySnapshot, createdAt: new Date() }], $slice: -50 } },
+      });
+    } catch { /* non-blocking */ }
+  }
 
   await recordAudit(req, {
     action: 'analysis.disease',
@@ -115,30 +118,70 @@ router.post('/disease', requireAuth, upload.single('image'), async (req, res) =>
 
 router.post('/soil', requireAuth, upload.single('image'), async (req, res) => {
   if (!req.file && !req.body?.image) return res.status(400).json({ error: 'Soil image or report is required' });
-  const user = await User.findById(req.user.id).select('location').lean();
+  const user = isDbConnected() ? await User.findById(req.user.id).select('location').lean() : null;
   const loc = [user?.location?.district, user?.location?.state].filter(Boolean).join(', ');
 
-  const seed = req.file?.size || req.body?.image?.length || Date.now();
-  const result = {
-    ...pickVariant(SOIL_REPORTS, seed),
-    ...SOIL_MOCK_META,
-    freshness: buildFreshness({
-      dataType: 'soil_test',
-      source: 'AgriMate Simulated Soil Report',
-      location: loc,
-      qualityStatus: 'stale',
-      validationStatus: 'unverified',
-    }),
-    analyzedAt: new Date().toISOString(),
-  };
-
-  try {
-    await User.findByIdAndUpdate(req.user.id, {
-      $push: { analysisHistory: { $each: [{ type: 'soil', result, createdAt: new Date() }], $slice: -50 } },
+  const analyzed = await analyzeSoilImage(req, { location: loc });
+  if (analyzed.rejected) {
+    return res.status(analyzed.status || 422).json({
+      error: analyzed.error,
+      status: 'Image Rejected',
+      requestId: analyzed.requestId || '',
+      quality: analyzed.quality,
+      recommendation: analyzed.recommendation,
     });
-  } catch { /* non-blocking */ }
+  }
 
-  await recordAudit(req, { action: 'analysis.soil', resource: 'SoilAnalysis' });
+  let result;
+  if (analyzed.unavailable) {
+    const allowOfflineDemo = process.env.ALLOW_OFFLINE_DEMO_FALLBACK === 'true' && process.env.NODE_ENV !== 'production';
+    if (!allowOfflineDemo) {
+      return res.status(analyzed.status || 503).json({
+        error: analyzed.error || 'AgriMate Soil ML service is unavailable.',
+        status: 'Service unavailable',
+        requestId: analyzed.requestId || '',
+        expertReviewRequired: true,
+        usedRealAI: false,
+        isRealAI: false,
+        freshness: buildFreshness({
+          dataType: 'soil_test',
+          source: 'AgriMate Soil ML Unavailable',
+          location: loc,
+          qualityStatus: 'stale',
+          validationStatus: 'unverified',
+        }),
+      });
+    }
+    const seed = req.file?.size || req.body?.image?.length || Date.now();
+    result = {
+      ...pickVariant(SOIL_REPORTS, seed),
+      ...SOIL_MOCK_META,
+      usedRealAI: false,
+      freshness: buildFreshness({
+        dataType: 'soil_test',
+        source: 'AgriMate Simulated Soil Report',
+        location: loc,
+        qualityStatus: 'stale',
+        validationStatus: 'unverified',
+      }),
+      analyzedAt: new Date().toISOString(),
+    };
+  } else {
+    result = {
+      ...analyzed,
+      analyzedAt: new Date().toISOString(),
+    };
+  }
+
+  if (isDbConnected()) {
+    try {
+      await User.findByIdAndUpdate(req.user.id, {
+        $push: { analysisHistory: { $each: [{ type: 'soil', result, createdAt: new Date() }], $slice: -50 } },
+      });
+    } catch { /* non-blocking */ }
+  }
+
+  await recordAudit(req, { action: 'analysis.soil', resource: 'SoilAnalysis', meta: { usedRealAI: Boolean(result.isRealAI) } });
   res.json(result);
 });
 

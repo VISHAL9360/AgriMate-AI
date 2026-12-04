@@ -1,131 +1,218 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, Mic, MicOff, Send, Trash2, Plus, Sprout, CloudRain, Bug, TrendingUp } from 'lucide-react';
+import { Bot, Mic, MicOff, Send, Trash2, Sprout, CloudRain, Bug, TrendingUp } from 'lucide-react';
 import { aiApi } from '../api';
+import { useAuth } from '../context/AuthContext';
+import BotanicalCard3D from '../components/ui3d/BotanicalCard3D';
+import AgriBot3D from '../components/ui3d/AgriBot3D';
 
 const quickCommands = ['Check weather', 'Show market prices', 'My farm tasks', 'Soil health status'];
 
 const recentActions = [
-  { cmd: 'Check weather for Ludhiana', response: 'Clear skies, 28°C. No rain expected for 3 days. Good conditions for field work.', time: '10 min ago', icon: CloudRain },
-  { cmd: 'Latest cotton prices', response: 'Cotton at Bathinda Mandi: ₹6,800/qtl, up 2.4% today. Good time to sell stored stock.', time: '1 hour ago', icon: TrendingUp },
-  { cmd: 'Wheat sowing tips', response: 'Best time to sow wheat in Punjab is Oct 15–Nov 5. Use HD-2967 or PBW-550 varieties.', time: '3 hours ago', icon: Sprout },
-  { cmd: 'Identify leaf spots on wheat', response: 'Based on recent weather, this may be Leaf Rust. Apply Propiconazole 25% EC immediately.', time: 'Yesterday', icon: Bug },
-  { cmd: 'Irrigation schedule', response: 'No irrigation needed today. Soil moisture at 68%. Next irrigation recommended Friday.', time: 'Yesterday', icon: CloudRain },
+  {
+    cmd: 'Check weather for Ludhiana',
+    response: 'Clear skies, 28°C. No rain expected for 3 days. Good conditions for field work.',
+    time: '10 min ago',
+    icon: CloudRain,
+  },
+  {
+    cmd: 'Latest cotton prices',
+    response: 'Cotton at Bathinda Mandi: ₹6,800/qtl, up 2.4% today. Good time to sell stored stock.',
+    time: '1 hour ago',
+    icon: TrendingUp,
+  },
+  {
+    cmd: 'Wheat sowing tips',
+    response: 'Best time to sow wheat in Punjab is Oct 15–Nov 5. Use HD-2967 or PBW-550 varieties.',
+    time: '3 hours ago',
+    icon: Sprout,
+  },
+  {
+    cmd: 'Identify leaf spots on wheat',
+    response: 'Based on recent weather, check for Leaf Rust and confirm with our Disease Scanner.',
+    time: 'Yesterday',
+    icon: Bug,
+  },
 ];
 
-const initialMessages = [
-  { id: 1, role: 'ai', text: 'Namaskar Ramesh Ji! 🌾 I\'m your AgriMate AI Assistant. Tap the mic or type to ask anything about your farm.' },
-];
-
-const fmt = t => t.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#C4A35A">$1</strong>').replace(/\n/g, '<br/>');
+const fmt = (t) =>
+  String(t || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong style="color:#153B24;font-weight:800">$1</strong>')
+    .replace(/(^|[\s(])_([^_\n]+?)_(?=$|[\s.,!?:;)])/g, '$1<em>$2</em>')
+    .replace(/(^|\n)[*-]\s+/g, '$1• ')
+    .replace(/\n/g, '<br/>');
 
 export default function AIAssistant() {
+  const { user } = useAuth();
+  const farmerName = user?.name?.split(' ')[0] || 'Farmer';
+  const initials =
+    user?.name
+      ?.split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'FM';
+
+  const initialMessages = [
+    {
+      id: 1,
+      role: 'ai',
+      text: `Namaskar ${farmerName}! 🌾 I'm your AgriMate Voice & Chat Assistant. Tap the mic or ask anything about your farm.`,
+    },
+  ];
+
   const [messages, setMessages] = useState(initialMessages);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
-  const [view, setView] = useState('home'); // home | chat
+  const [view, setView] = useState('home');
   const bottomRef = useRef(null);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
 
   const send = async (txt) => {
-    const text = txt || input.trim();
+    const text = (txt || input).trim();
     if (!text) return;
     setView('chat');
     setInput('');
-    setMessages(m => [...m, { id: Date.now(), role: 'user', text }]);
+    setMessages((m) => [...m, { id: Date.now(), role: 'user', text }]);
     setLoading(true);
     try {
       const { text: reply } = await aiApi.chat(text);
-      setMessages(m => [...m, { id: Date.now() + 1, role: 'ai', text: reply }]);
+      setMessages((m) => [...m, { id: Date.now() + 1, role: 'ai', text: reply }]);
     } catch {
-      setMessages(m => [...m, { id: Date.now() + 1, role: 'ai', text: 'Connection lost. Please check that the backend is running and try again.' }]);
+      setMessages((m) => [
+        ...m,
+        { id: Date.now() + 1, role: 'ai', text: 'Connection lost. Please check that the backend is running and try again.' },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
   const tapMic = () => {
-    setListening(l => !l);
-    if (!listening) {
-      setView('chat');
+    if (listening) {
+      setListening(false);
+      return;
+    }
+    setListening(true);
+    setView('chat');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const rec = new SpeechRecognition();
+      rec.lang = 'en-IN';
+      rec.onresult = (ev) => {
+        const spoken = ev.results?.[0]?.[0]?.transcript;
+        setListening(false);
+        if (spoken) send(spoken);
+      };
+      rec.onerror = () => setListening(false);
+      rec.onend = () => setListening(false);
+      rec.start();
+    } else {
       setTimeout(() => {
         setListening(false);
         send('Check my farm weather and irrigation status');
-      }, 2500);
+      }, 2000);
     }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 700, color: '#C4A35A', marginBottom: 4 }}>AI Assistant</div>
-      <div style={{ color: '#A8C5A0', fontSize: 14, marginBottom: 24 }}>Voice and text powered farming assistant</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div>
+        <h1 className="section-title">AI Assistant</h1>
+        <p className="section-subtitle">Voice and text powered farming assistant</p>
+      </div>
 
       {view === 'home' && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {/* Voice Button */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '40px 0' }}>
-            <motion.button
-              onClick={tapMic}
-              animate={listening ? {
-                boxShadow: ['0 0 20px rgba(196,163,90,0.4)', '0 0 60px rgba(196,163,90,0.8)', '0 0 20px rgba(196,163,90,0.4)'],
-              } : {
-                boxShadow: '0 0 20px rgba(196,163,90,0.3)',
-              }}
-              transition={{ duration: 1, repeat: listening ? Infinity : 0 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              style={{
-                width: 120, height: 120, borderRadius: '50%', border: 'none', cursor: 'pointer',
-                background: listening ? 'linear-gradient(135deg, #C4A35A, #8B5A2B)' : 'linear-gradient(135deg, #4A9B3F, #2D6A1F)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-              {listening ? <MicOff size={44} color="#F5ECD7" /> : <Mic size={44} color="#F5ECD7" />}
-            </motion.button>
-            <div style={{ color: '#A8C5A0', fontSize: 15 }}>{listening ? 'Listening... speak now' : 'Tap to speak'}</div>
-          </div>
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <BotanicalCard3D style={{ padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 28, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <AgriBot3D size={132} state={listening ? 'thinking' : 'idle'} />
 
-          {/* Quick Commands */}
-          <div>
-            <div style={{ color: '#A8C5A0', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>Quick Commands</div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {quickCommands.map(cmd => (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                <motion.button
+                  onClick={tapMic}
+                  animate={
+                    listening
+                      ? { scale: [1, 1.07, 1], boxShadow: ['0 0 0 rgba(214,69,69,0.2)', '0 0 36px rgba(214,69,69,0.55)', '0 0 0 rgba(214,69,69,0.2)'] }
+                      : { boxShadow: '0 16px 36px -8px rgba(30, 86, 49, 0.45)' }
+                  }
+                  transition={{ duration: 1.1, repeat: listening ? Infinity : 0 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  style={{
+                    width: 108,
+                    height: 108,
+                    borderRadius: '50%',
+                    border: '3px solid rgba(255,255,255,0.45)',
+                    cursor: 'pointer',
+                    background: listening
+                      ? 'linear-gradient(135deg, #D64545, #B42D2D)'
+                      : 'linear-gradient(135deg, #173E27, #3D8B4F)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {listening ? <MicOff size={38} color="#FFFFFF" /> : <Mic size={38} color="#FFFFFF" />}
+                </motion.button>
+                <div style={{ color: '#173E27', fontSize: 15, fontWeight: 700 }}>
+                  {listening ? 'Listening... speak now' : 'Tap Microphone to Speak'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+              {quickCommands.map((cmd) => (
                 <motion.button
                   key={cmd}
-                  whileHover={{ scale: 1.04, boxShadow: '0 0 14px rgba(196,163,90,0.3)' }}
+                  whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => send(cmd)}
-                  style={{
-                    padding: '8px 18px', borderRadius: 20, background: 'rgba(196,163,90,0.1)',
-                    border: '1px solid rgba(196,163,90,0.25)', color: '#C4A35A',
-                    fontSize: 13, fontWeight: 600, cursor: 'pointer',
-                  }}
-                >{cmd}</motion.button>
+                  className="btn-secondary"
+                  style={{ padding: '8px 16px', borderRadius: 999, fontSize: 13 }}
+                >
+                  {cmd}
+                </motion.button>
               ))}
             </div>
-          </div>
+          </BotanicalCard3D>
 
-          {/* Recent Actions */}
           <div>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 700, color: '#C4A35A', marginBottom: 12 }}>Recent Actions</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: '#153B24', marginBottom: 12 }}>Recent Voice Prompts</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {recentActions.map((a, i) => {
                 const Icon = a.icon;
                 return (
-                  <motion.div key={i} whileHover={{ scale: 1.01 }} className="card card-hover" style={{ cursor: 'pointer', padding: '14px 16px' }} onClick={() => send(a.cmd)}>
+                  <BotanicalCard3D key={i} onClick={() => send(a.cmd)} style={{ padding: '15px 18px' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                      <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(196,163,90,0.1)', border: '1px solid rgba(196,163,90,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Icon size={17} color="#C4A35A" />
+                      <div
+                        style={{
+                          width: 38,
+                          height: 38,
+                          borderRadius: 11,
+                          background: 'rgba(46,111,64,0.11)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Icon size={18} color="#1F5132" />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ color: '#F5ECD7', fontSize: 13, fontWeight: 600, marginBottom: 3 }}>{a.cmd}</div>
-                        <div style={{ color: '#A8C5A0', fontSize: 12, lineHeight: 1.5, opacity: 0.85 }}>{a.response}</div>
+                        <div style={{ color: '#153B24', fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{a.cmd}</div>
+                        <div style={{ color: '#49684B', fontSize: 12, lineHeight: 1.5 }}>{a.response}</div>
                       </div>
-                      <span style={{ color: '#6B8A65', fontSize: 11, whiteSpace: 'nowrap', flexShrink: 0 }}>{a.time}</span>
+                      <span style={{ color: '#6C8471', fontSize: 11, whiteSpace: 'nowrap' }}>{a.time}</span>
                     </div>
-                  </motion.div>
+                  </BotanicalCard3D>
                 );
               })}
             </div>
@@ -134,59 +221,173 @@ export default function AIAssistant() {
       )}
 
       {view === 'chat' && (
-        <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 200px)' }}>
-          {/* Chat Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 210px)', minHeight: 460, padding: 0, overflow: 'hidden' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '14px 18px',
+              background: 'linear-gradient(135deg, #173E27, #235E3A)',
+              color: '#FFFFFF',
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#4ADE80', animation: 'pulse 2s infinite' }} />
-              <span style={{ color: '#4A9B3F', fontSize: 13, fontWeight: 600 }}>AI Assistant Online</span>
+              <span className="live-dot" />
+              <span style={{ fontSize: 14, fontWeight: 700 }}>AI Voice Assistant Online</span>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => setView('home')} className="btn-outline" style={{ padding: '5px 12px', fontSize: 12 }}>← Home</button>
-              <button onClick={() => { setMessages(initialMessages); setView('home'); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8C5A0', padding: 6 }}>
+              <button
+                onClick={() => setView('home')}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  background: 'rgba(255,255,255,0.16)',
+                  border: '1px solid rgba(255,255,255,0.22)',
+                  color: '#fff',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                ← Assistant Home
+              </button>
+              <button
+                onClick={() => {
+                  setMessages(initialMessages);
+                  setView('home');
+                }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fff', padding: 6 }}
+              >
                 <Trash2 size={16} />
               </button>
             </div>
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: '4px 0' }}>
+          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, padding: 20, background: 'rgba(244,248,242,0.55)' }}>
             <AnimatePresence initial={false}>
-              {messages.map(msg => (
-                <motion.div key={msg.id} initial={{ opacity: 0, x: msg.role === 'user' ? 20 : -20 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', gap: 10, flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}>
+              {messages.map((msg) => (
+                <motion.div
+                  key={msg.id}
+                  initial={{ opacity: 0, x: msg.role === 'user' ? 16 : -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  style={{ display: 'flex', gap: 10, flexDirection: msg.role === 'user' ? 'row-reverse' : 'row' }}
+                >
                   {msg.role === 'ai' && (
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#C4A35A,#8B5A2B)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <Bot size={16} color="#0A1508" />
+                    <div
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #173E27, #2E6F40)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Bot size={16} color="#FFFFFF" />
                     </div>
                   )}
-                  <div className={msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'} style={{ maxWidth: '75%', fontSize: 13, lineHeight: 1.65 }} dangerouslySetInnerHTML={{ __html: fmt(msg.text) }} />
+                  <div
+                    className={msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}
+                    style={{ maxWidth: '75%', fontSize: 13, lineHeight: 1.65 }}
+                    dangerouslySetInnerHTML={{ __html: fmt(msg.text) }}
+                  />
                   {msg.role === 'user' && (
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#4A9B3F', border: '2px solid #C4A35A', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F5ECD7', fontWeight: 700, fontSize: 11, flexShrink: 0 }}>RK</div>
+                    <div
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: '50%',
+                        background: 'rgba(46,111,64,0.14)',
+                        border: '1.5px solid rgba(46,111,64,0.35)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#173E27',
+                        fontWeight: 800,
+                        fontSize: 11,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {initials}
+                    </div>
                   )}
                 </motion.div>
               ))}
             </AnimatePresence>
+
             {loading && (
               <div style={{ display: 'flex', gap: 10 }}>
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#C4A35A,#8B5A2B)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Bot size={16} color="#0A1508" />
+                <div
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #173E27, #2E6F40)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Bot size={16} color="#FFFFFF" />
                 </div>
                 <div className="chat-bubble-ai" style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                  {[0, 1, 2].map(i => <span key={i} className="typing-dot" style={{ width: 8, height: 8, borderRadius: '50%', background: '#C4A35A', display: 'inline-block' }} />)}
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="typing-dot" style={{ width: 7, height: 7, borderRadius: '50%', background: '#2E6F40', display: 'inline-block' }} />
+                  ))}
                 </div>
               </div>
             )}
             <div ref={bottomRef} />
           </div>
 
-          <div style={{ paddingTop: 14 }}>
-            <div style={{ display: 'flex', gap: 8, background: 'rgba(13,27,10,0.8)', borderRadius: 24, border: '1px solid rgba(196,163,90,0.2)', padding: '6px 6px 6px 16px' }}>
-              <motion.button whileTap={{ scale: 0.95 }} onClick={tapMic} style={{ background: 'none', border: 'none', cursor: 'pointer', color: listening ? '#C4A35A' : '#6B8A65', padding: 8 }}>
-                <Mic size={18} />
-              </motion.button>
-              <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} placeholder="Ask anything about farming..." style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: '#F5ECD7', fontSize: 13 }} />
-              <motion.button whileTap={{ scale: 0.95 }} onClick={() => send()} style={{ width: 36, height: 36, borderRadius: 20, background: input.trim() ? '#C4A35A' : 'rgba(196,163,90,0.2)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.2s' }}>
-                <Send size={15} color={input.trim() ? '#0A1508' : '#6B8A65'} />
-              </motion.button>
+          <div style={{ padding: '12px 16px', background: 'rgba(255,255,255,0.95)', borderTop: '1px solid rgba(23,62,39,0.08)' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <button
+                onClick={tapMic}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '50%',
+                  border: '1px solid rgba(23,62,39,0.14)',
+                  background: listening ? 'rgba(214,69,69,0.12)' : 'rgba(46,111,64,0.08)',
+                  color: listening ? '#D64545' : '#1F5132',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <Mic size={17} />
+              </button>
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && send()}
+                placeholder="Ask anything about farming..."
+                className="input-field"
+                style={{ borderRadius: 999 }}
+              />
+              <button
+                onClick={() => send()}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '50%',
+                  background: input.trim() ? 'linear-gradient(135deg, #173E27, #2E6F40)' : 'rgba(23,62,39,0.1)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: input.trim() ? '#fff' : '#6C8471',
+                }}
+              >
+                <Send size={16} />
+              </button>
             </div>
           </div>
         </div>

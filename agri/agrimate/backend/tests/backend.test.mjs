@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import express from 'express';
+import jwt from 'jsonwebtoken';
 
-import { analyzeDiseaseImage, mapTFResult } from '../utils/diseaseMl.js';
+import intelligenceRoutes from '../routes/intelligence.js';
+import soilRoutes from '../routes/soil.js';
+import cropRoutes from '../routes/crops.js';
+import analysisRoutes from '../routes/analysis.js';
+import {
+  analyzeDiseaseImage,
+  analyzeSoilImage,
+  callCropRecommendService,
+  callFertilizerRecommendService,
+  callSeasonalRiskService,
+  callYieldPredictService,
+  mapTFResult,
+} from '../utils/diseaseMl.js';
 import {
   clearQueueForTests,
   enqueueInferenceJob,
@@ -254,4 +268,197 @@ test('Inference queue enforces ownership, overflow, deduplication, timeouts & DB
   assert.equal(dbJobState.status, 'failed');
   assert.match(dbJobState.error, /MongoNetworkError/);
   clearQueueForTests();
+});
+
+test('Soil CNN adapter, crop recommender, and fertilizer recommender preserve honest contracts', async () => {
+  const soilOk = await analyzeSoilImage(makeReq(), {
+    fetchImpl: async url => {
+      assert.ok(url.endsWith('/predict/soil'));
+      return {
+        status: 200,
+        ok: true,
+        json: async () => ({
+          request_id: 'AGR-SOIL-1',
+          prediction_status: 'Supported prediction',
+          predicted_condition: 'Black_Soil',
+          confidence: 0.91,
+          model_version: 'soil-classifier-v1',
+          quality_details: { suitable: true },
+          limitations: [],
+        }),
+      };
+    },
+  });
+  assert.equal(soilOk.isRealAI, true);
+  assert.equal(soilOk.oodRejected, false);
+  assert.match(soilOk.texture, /Black/i);
+
+  const soilOod = await analyzeSoilImage(makeReq(), {
+    fetchImpl: async () => ({
+      status: 200,
+      ok: true,
+      json: async () => ({
+        request_id: 'AGR-SOIL-OOD',
+        prediction_status: 'Unknown condition',
+        predicted_condition: 'unknown_or_non_soil',
+        supported_class_status: 'unsupported',
+        confidence: 0.42,
+        expert_review_required: true,
+      }),
+    }),
+  });
+  assert.equal(soilOod.oodRejected, true);
+  assert.equal(soilOod.expertReviewRequired, true);
+
+  const cropRec = await callCropRecommendService(
+    { nitrogen: 90, phosphorus: 42, potassium: 43, temperature: 25, humidity: 82, ph: 6.5, rainfall: 220 },
+    {
+      fetchImpl: async url => {
+        assert.ok(url.endsWith('/predict/crop-recommend'));
+        return {
+          status: 200,
+          ok: true,
+          json: async () => ({ recommended_crop: 'rice', top_recommendations: [{ crop: 'rice', confidence: 0.99 }] }),
+        };
+      },
+    },
+  );
+  assert.equal(cropRec.ok, true);
+  assert.equal(cropRec.data.recommended_crop, 'rice');
+
+  const fertRec = await callFertilizerRecommendService(
+    { temperature: 28, humidity: 65, moisture: 40, soil_type: 'Loamy', crop_type: 'Paddy', nitrogen: 30, potassium: 20, phosphorus: 15 },
+    {
+      fetchImpl: async url => {
+        assert.ok(url.endsWith('/predict/fertilizer'));
+        return {
+          status: 200,
+          ok: true,
+          json: async () => ({ recommended_fertilizer: 'DAP', top_recommendations: [{ fertilizer: 'DAP', confidence: 0.96 }] }),
+        };
+      },
+    },
+  );
+  assert.equal(fertRec.ok, true);
+  assert.equal(fertRec.data.recommended_fertilizer, 'DAP');
+
+  const riskRes = await callSeasonalRiskService(
+    { crop: 'Rice', state: 'Tamil Nadu', temperature: 27, humidity: 82, rainfall: 12 },
+    {
+      fetchImpl: async url => {
+        assert.ok(url.endsWith('/predict/risk'));
+        return {
+          status: 200,
+          ok: true,
+          json: async () => ({ risk_category: 'High', risk_score: 0.85 }),
+        };
+      },
+    },
+  );
+  assert.equal(riskRes.ok, true);
+  assert.equal(riskRes.data.risk_category, 'High');
+
+  const yieldRes = await callYieldPredictService(
+    { crop: 'Rice', season: 'Kharif', state: 'Tamil Nadu', area: 500, production: 1200 },
+    {
+      fetchImpl: async url => {
+        assert.ok(url.endsWith('/predict/yield'));
+        return {
+          status: 200,
+          ok: true,
+          json: async () => ({ predicted_yield: 2.4, yield_risk_band: 'Low Risk' }),
+        };
+      },
+    },
+  );
+  assert.equal(yieldRes.ok, true);
+  assert.equal(yieldRes.data.predicted_yield, 2.4);
+
+  const reg = getActiveRegistryMetadata();
+  assert.ok(Array.isArray(reg.tabularModels));
+  assert.equal(reg.soilClassifierActive, true);
+});
+
+test('Express routes enforce auth/validation and fail closed without DB hang when FastAPI offline', async () => {
+  const prevJwt = process.env.JWT_SECRET;
+  const prevMlUrl = process.env.ML_SERVICE_URL;
+  process.env.JWT_SECRET = 'test-secret-key-for-router-checks-only';
+  process.env.ML_SERVICE_URL = 'http://127.0.0.1:59998';
+
+  const testApp = express();
+  testApp.use(express.json());
+  testApp.use('/api/intelligence', intelligenceRoutes);
+  testApp.use('/api/soil', soilRoutes);
+  testApp.use('/api/crops', cropRoutes);
+  testApp.use('/api/analysis', analysisRoutes);
+
+  const server = await new Promise(resolve => {
+    const s = testApp.listen(0, '127.0.0.1', () => resolve(s));
+  });
+
+  try {
+    const { port } = server.address();
+    const base = `http://127.0.0.1:${port}`;
+    const token = jwt.sign({ id: 'farmer-router-test', role: 'farmer' }, process.env.JWT_SECRET);
+    const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+
+    // 1. Unauthenticated request -> 401
+    const unauth = await fetch(`${base}/api/intelligence/registry`);
+    assert.equal(unauth.status, 401);
+
+    // 2. Authenticated registry endpoint -> 200 with trained models metadata
+    const regResp = await fetch(`${base}/api/intelligence/registry`, { headers: authHeaders });
+    assert.equal(regResp.status, 200);
+    const regData = await regResp.json();
+    assert.ok(regData.trainedModelsCount >= 0);
+
+    // 3. Input validation -> 400
+    const badFert = await fetch(`${base}/api/soil/fertilizer`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ temperature: 25 }),
+    });
+    assert.equal(badFert.status, 400);
+
+    const badYield = await fetch(`${base}/api/intelligence/yield-risk`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ state: 'Tamil Nadu' }),
+    });
+    assert.equal(badYield.status, 400);
+
+    // 4. DB disconnected + ML unreachable -> fast 503 (never 10s Mongoose timeout or fake AI)
+    const t0 = Date.now();
+    const fertDown = await fetch(`${base}/api/soil/fertilizer`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ temperature: 28, humidity: 65, moisture: 40, nitrogen: 30, potassium: 20, phosphorus: 15 }),
+    });
+    assert.equal(fertDown.status, 503);
+    const yieldDown = await fetch(`${base}/api/intelligence/yield-risk`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ crop: 'Rice', season: 'Kharif', state: 'Tamil Nadu', area: 10 }),
+    });
+    assert.equal(yieldDown.status, 503);
+    assert.ok(Date.now() - t0 < 5000, 'Expected fast response without MongoDB buffering timeout');
+
+    // 5. Crops recommend with DB offline uses safe rule fallback quickly when numeric NPK missing
+    const cropRule = await fetch(`${base}/api/crops/recommend`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ soil: 'Loamy', season: 'Kharif' }),
+    });
+    assert.equal(cropRule.status, 200);
+    const cropJson = await cropRule.json();
+    assert.ok(Array.isArray(cropJson.recommendations) && cropJson.recommendations.length > 0);
+    assert.equal(cropJson.meta.usedRealAI, false);
+    assert.equal(cropJson.meta.persisted, false);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    if (prevJwt === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = prevJwt;
+    if (prevMlUrl === undefined) delete process.env.ML_SERVICE_URL;
+    else process.env.ML_SERVICE_URL = prevMlUrl;
+  }
 });

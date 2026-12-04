@@ -7,12 +7,16 @@ import json
 import logging
 import os
 from pathlib import Path
+import threading
 import time
 import uuid
 from typing import Any, Dict, Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
+import joblib
+import numpy as np
+import pandas as pd
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -32,7 +36,14 @@ try:
     from ..monitoring import ProductionMonitor
     from ..quality_gate import validate_upload_bytes
     from ..seasonal_risk import predict_seasonal_environmental_risk
-    from .schemas import HealthResponse, SeasonalRiskRequest, StandardPredictionResponse
+    from .schemas import (
+        CropRecommendRequest,
+        FertilizerRecommendRequest,
+        HealthResponse,
+        SeasonalRiskRequest,
+        StandardPredictionResponse,
+        YieldPredictRequest,
+    )
 except ImportError:  # pragma: no cover
     from ml_platform.architectures import HierarchicalModelRouter
     from ml_platform.env_inspector import (
@@ -48,7 +59,14 @@ except ImportError:  # pragma: no cover
     from ml_platform.monitoring import ProductionMonitor
     from ml_platform.quality_gate import validate_upload_bytes
     from ml_platform.seasonal_risk import predict_seasonal_environmental_risk
-    from ml_platform.api.schemas import HealthResponse, SeasonalRiskRequest, StandardPredictionResponse
+    from ml_platform.api.schemas import (
+        CropRecommendRequest,
+        FertilizerRecommendRequest,
+        HealthResponse,
+        SeasonalRiskRequest,
+        StandardPredictionResponse,
+        YieldPredictRequest,
+    )
 
 
 logger = logging.getLogger("agrimate.ml_api")
@@ -79,9 +97,17 @@ def create_app(
     environment_override: Optional[str] = None,
     request_timeout_override: Optional[float] = None,
 ) -> FastAPI:
-    cfg = load_ml_config(config_path)
-    paths = resolve_ml_paths(cfg, config_path)
-    models_root = models_root_override or paths["models_root"]
+    eff_cfg_path = config_path
+    if eff_cfg_path is None:
+        env_cfg = os.environ.get("AGRIMATE_ML_CONFIG", "").strip()
+        if env_cfg:
+            eff_cfg_path = Path(env_cfg)
+        elif (Path(__file__).resolve().parents[1] / "config.d_drive.yaml").exists() and Path("D:/AGRIMATE_MODELS/registry.json").exists():
+            eff_cfg_path = Path(__file__).resolve().parents[1] / "config.d_drive.yaml"
+    cfg = load_ml_config(eff_cfg_path)
+    paths = resolve_ml_paths(cfg, eff_cfg_path)
+    env_models_dir = os.environ.get("AGRIMATE_MODELS_DIR", "").strip()
+    models_root = models_root_override or (Path(env_models_dir) if env_models_dir else paths["models_root"])
     q_cfg = dict(cfg.get("quality_gate", {}))
     s_cfg = cfg.get("serving", {})
     dataset_version = str(cfg.get("project", {}).get("version", "1.0.0"))
@@ -98,6 +124,48 @@ def create_app(
     hw = detect_hardware_resources(models_root)
     executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="agrimate-ml")
     concurrency_sem = asyncio.Semaphore(max_workers)
+    tabular_cache: Dict[str, Dict[str, Any]] = {}
+    tabular_lock = threading.Lock()
+
+    def _load_tabular_bundle(bundle_name: str) -> Optional[Dict[str, Any]]:
+        with tabular_lock:
+            if bundle_name in tabular_cache:
+                return tabular_cache[bundle_name]
+            bundle_path = models_root / "tabular" / f"{bundle_name}.joblib"
+            if not bundle_path.exists():
+                return None
+            loaded = joblib.load(bundle_path)
+            tabular_cache[bundle_name] = loaded
+            return loaded
+
+    def _build_tabular_row(
+        feature_cols: list[str],
+        values_by_alias: Dict[str, Any],
+        numeric_cols: Optional[list[str]] = None,
+        numeric_medians: Optional[Dict[str, float]] = None,
+    ) -> pd.DataFrame:
+        alias_norm = {k.strip().lower().replace("_", "").replace(" ", ""): v for k, v in values_by_alias.items()}
+        num_set = set(numeric_cols or [])
+        medians = numeric_medians or {}
+        row_data: Dict[str, Any] = {}
+        for col in feature_cols:
+            norm = col.strip().lower().replace("_", "").replace(" ", "")
+            val = alias_norm.get(norm)
+            if val is None and norm in {"n"}:
+                val = alias_norm.get("nitrogen")
+            elif val is None and norm in {"p", "phosphorous"}:
+                val = alias_norm.get("phosphorus")
+            elif val is None and norm in {"k"}:
+                val = alias_norm.get("potassium")
+            elif val is None and norm in {"temparature"}:
+                val = alias_norm.get("temperature")
+            elif val is None and norm in {"soilcolor"}:
+                val = alias_norm.get("soiltype")
+            if val is None:
+                row_data[col] = float(medians.get(col, 0.0)) if col in num_set else ""
+            else:
+                row_data[col] = val
+        return pd.DataFrame([row_data], columns=feature_cols)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -507,6 +575,306 @@ def create_app(
         payload = {"request_id": req_id, "status": "completed", **out}
         monitor.record_prediction({"request_id": req_id, "prediction_status": out["risk_category"], "crop": body.crop, "status": "completed"})
         return JSONResponse(status_code=200, content=payload, headers={"X-Request-Id": req_id})
+
+    @app.post("/predict/soil", response_model=StandardPredictionResponse, dependencies=[Depends(verify_api_key)])
+    @limiter.limit(rate_limit_rule)
+    async def predict_soil(request: Request, image: UploadFile = File(...)) -> JSONResponse:
+        req_id = _resolve_req_id(request.headers.get("X-Request-Id"))
+        t0 = time.perf_counter()
+        raw_bytes = await _read_bounded_upload(image, max_bytes=max_upload_bytes)
+        soil_q_cfg = {**q_cfg, "min_plant_tissue_ratio": 0.0}
+
+        try:
+            img, q = await _run_off_loop(lambda: validate_upload_bytes(raw_bytes, cfg=soil_q_cfg))
+        except asyncio.TimeoutError:
+            return _reply(
+                504,
+                StandardPredictionResponse(
+                    request_id=req_id,
+                    status="timeout",
+                    prediction_status="Inference timeout",
+                    image_quality="Unknown",
+                    model_version="timeout",
+                    dataset_version=dataset_version,
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    error="Soil image validation timed out cleanly.",
+                ),
+                req_id,
+            )
+
+        if img is None:
+            return _reply(
+                400,
+                StandardPredictionResponse(
+                    request_id=req_id,
+                    status="rejected",
+                    prediction_status=q["quality_status"],
+                    image_quality=q["quality_status"],
+                    quality_details=q,
+                    supported_class_status="rejected_invalid_input",
+                    model_version="quality-gate-v1",
+                    dataset_version=dataset_version,
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    error=q["issues"][0] if q["issues"] else "Invalid or unsupported image.",
+                ),
+                req_id,
+            )
+
+        if not q["suitable"]:
+            return _reply(
+                422,
+                StandardPredictionResponse(
+                    request_id=req_id,
+                    status="rejected",
+                    prediction_status=q["quality_status"],
+                    image_quality=q["quality_status"],
+                    quality_details=q,
+                    supported_class_status="rejected_quality_gate",
+                    model_version="quality-gate-v1",
+                    dataset_version=dataset_version,
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    error=q["issues"][0] if q["issues"] else "Soil image failed quality checks.",
+                ),
+                req_id,
+            )
+
+        # Detect clear green foliage accidentally uploaded to Soil endpoint
+        probe_arr = np.asarray(img.resize((224, 224)), dtype=np.float32)
+        green_mask = (probe_arr[:, :, 1] > probe_arr[:, :, 2] + 10.0) & (probe_arr[:, :, 1] > probe_arr[:, :, 0] * 1.05) & (probe_arr[:, :, 1] > 45.0)
+        green_ratio = round(float(np.mean(green_mask)), 3)
+
+        try:
+            st = await _run_off_loop(
+                lambda: router._predict_bundle("soil_classifier", models_root / "soil_classifier", img, is_crop_stage=False)
+            )
+        except asyncio.TimeoutError:
+            return _reply(
+                504,
+                StandardPredictionResponse(
+                    request_id=req_id,
+                    status="timeout",
+                    prediction_status="Inference timeout",
+                    image_quality=q["quality_status"],
+                    quality_details=q,
+                    supported_class_status="timeout",
+                    model_version="timeout",
+                    dataset_version=dataset_version,
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    error=f"Soil inference exceeded {req_timeout}s concurrency timeout.",
+                ),
+                req_id,
+            )
+
+        if not st["available"]:
+            return _reply(
+                503,
+                StandardPredictionResponse(
+                    request_id=req_id,
+                    status="model_unavailable",
+                    prediction_status="Model unavailable",
+                    image_quality=q["quality_status"],
+                    quality_details=q,
+                    supported_class_status="untrained",
+                    model_version="unavailable",
+                    dataset_version=dataset_version,
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    error=st.get("load_error") or "Soil classifier weights are unavailable locally.",
+                ),
+                req_id,
+            )
+
+        foliage_ood = green_ratio > 0.30
+        ood_flag = bool(st["ood_rejected"] or foliage_ood)
+        soil_label = "unknown_or_non_soil" if ood_flag else st["label"]
+        pred_status = "Unknown condition" if ood_flag else st["status_label"]
+        return _reply(
+            200,
+            StandardPredictionResponse(
+                request_id=req_id,
+                status="completed",
+                prediction_status=pred_status,
+                crop="Soil",
+                condition_type="soil_texture",
+                predicted_condition=soil_label,
+                confidence=st["confidence"],
+                top3=st.get("top3", []),
+                evidence_tier="Insufficient or out-of-distribution evidence" if ood_flag else st.get("evidence_tier"),
+                image_quality=q["quality_status"],
+                quality_details={**q, "green_foliage_ratio": green_ratio},
+                expert_review_required=bool(st["expert_verification_required"] or ood_flag),
+                supported_class_status="unsupported" if ood_flag else "supported",
+                model_version="soil-classifier-v1",
+                dataset_version=dataset_version,
+                latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                limitations=[
+                    "Camera soil texture classification provides visual soil grouping only; send lab soil samples for exact NPK ppm and pH.",
+                    *(["Green foliage dominated the image; upload bare soil surface without leaves."] if foliage_ood else []),
+                ],
+            ),
+            req_id,
+        )
+
+    @app.post("/predict/crop-recommend", dependencies=[Depends(verify_api_key)])
+    @limiter.limit(rate_limit_rule)
+    async def predict_crop_recommend(request: Request, body: CropRecommendRequest) -> JSONResponse:
+        req_id = _resolve_req_id(request.headers.get("X-Request-Id"))
+        bundle = _load_tabular_bundle("crop_recommender")
+        if bundle is None:
+            return JSONResponse(
+                status_code=503,
+                content={"request_id": req_id, "status": "model_unavailable", "error": "crop_recommender.joblib is not trained locally."},
+                headers={"X-Request-Id": req_id},
+            )
+        pipe = bundle["pipeline"]
+        cols = bundle["feature_columns"]
+        df = _build_tabular_row(
+            cols,
+            {
+                "nitrogen": body.nitrogen,
+                "phosphorus": body.phosphorus,
+                "potassium": body.potassium,
+                "temperature": body.temperature,
+                "humidity": body.humidity,
+                "ph": body.ph,
+                "rainfall": body.rainfall,
+                "soil_type": body.soil_type or "",
+                "season": body.season or "",
+            },
+            numeric_cols=bundle.get("numeric_columns"),
+            numeric_medians=bundle.get("numeric_medians"),
+        )
+        pred_crop = str(pipe.predict(df)[0])
+        top_crops = []
+        if hasattr(pipe, "predict_proba"):
+            probs = pipe.predict_proba(df)[0]
+            classes = list(getattr(pipe, "classes_", bundle.get("classes", [])))
+            order = np.argsort(probs)[::-1][: body.top_k]
+            top_crops = [{"crop": str(classes[int(i)]), "confidence": round(float(probs[int(i)]), 4)} for i in order]
+        return JSONResponse(
+            status_code=200,
+            content={
+                "request_id": req_id,
+                "status": "completed",
+                "recommended_crop": pred_crop,
+                "top_recommendations": top_crops,
+                "model_version": f"crop-recommender-{bundle.get('best_model', 'sklearn')}-v1",
+                "dataset_version": dataset_version,
+                "is_real_ai": True,
+            },
+            headers={"X-Request-Id": req_id},
+        )
+
+    @app.post("/predict/fertilizer", dependencies=[Depends(verify_api_key)])
+    @limiter.limit(rate_limit_rule)
+    async def predict_fertilizer(request: Request, body: FertilizerRecommendRequest) -> JSONResponse:
+        req_id = _resolve_req_id(request.headers.get("X-Request-Id"))
+        bundle = _load_tabular_bundle("fertilizer_recommender")
+        if bundle is None:
+            return JSONResponse(
+                status_code=503,
+                content={"request_id": req_id, "status": "model_unavailable", "error": "fertilizer_recommender.joblib is not trained locally."},
+                headers={"X-Request-Id": req_id},
+            )
+        pipe = bundle["pipeline"]
+        cols = bundle["feature_columns"]
+        df = _build_tabular_row(
+            cols,
+            {
+                "temperature": body.temperature,
+                "humidity": body.humidity,
+                "moisture": body.moisture,
+                "soil_type": body.soil_type,
+                "crop_type": body.crop_type,
+                "nitrogen": body.nitrogen,
+                "potassium": body.potassium,
+                "phosphorus": body.phosphorus,
+            },
+            numeric_cols=bundle.get("numeric_columns"),
+            numeric_medians=bundle.get("numeric_medians"),
+        )
+        pred_fert = str(pipe.predict(df)[0])
+        top_ferts = []
+        if hasattr(pipe, "predict_proba"):
+            probs = pipe.predict_proba(df)[0]
+            classes = list(getattr(pipe, "classes_", bundle.get("classes", [])))
+            order = np.argsort(probs)[::-1][: body.top_k]
+            top_ferts = [{"fertilizer": str(classes[int(i)]), "confidence": round(float(probs[int(i)]), 4)} for i in order]
+        return JSONResponse(
+            status_code=200,
+            content={
+                "request_id": req_id,
+                "status": "completed",
+                "recommended_fertilizer": pred_fert,
+                "top_recommendations": top_ferts,
+                "model_version": f"fertilizer-recommender-{bundle.get('best_model', 'sklearn')}-v1",
+                "dataset_version": dataset_version,
+                "is_real_ai": True,
+            },
+            headers={"X-Request-Id": req_id},
+        )
+
+    @app.post("/predict/yield", dependencies=[Depends(verify_api_key)])
+    @limiter.limit(rate_limit_rule)
+    async def predict_yield(request: Request, body: YieldPredictRequest) -> JSONResponse:
+        req_id = _resolve_req_id(request.headers.get("X-Request-Id"))
+        bundle = _load_tabular_bundle("seasonal_yield_risk")
+        if bundle is None:
+            return JSONResponse(
+                status_code=503,
+                content={"request_id": req_id, "status": "model_unavailable", "error": "seasonal_yield_risk.joblib is not trained locally."},
+                headers={"X-Request-Id": req_id},
+            )
+        optional_inputs = {
+            "production": body.production,
+            "annual_rainfall": body.annual_rainfall,
+            "fertilizer": body.fertilizer,
+            "pesticide": body.pesticide,
+        }
+        imputed_fields = [k for k, v in optional_inputs.items() if v is None]
+        df = _build_tabular_row(
+            bundle["feature_columns"],
+            {
+                "crop": body.crop,
+                "season": body.season,
+                "state": body.state,
+                "crop_year": body.crop_year,
+                "area": body.area,
+                **{k: v for k, v in optional_inputs.items() if v is not None},
+            },
+            numeric_cols=bundle.get("numeric_columns"),
+            numeric_medians=bundle.get("numeric_medians"),
+        )
+        pred_yield = max(0.0, float(bundle["pipeline"].predict(df)[0]))
+        quantiles = bundle.get("yield_quantiles") or {}
+        q25 = float(quantiles.get("0.25", 0.6))
+        q50 = float(quantiles.get("0.5", 1.03))
+        yield_risk_band = "High Risk (Low Yield)" if pred_yield < q25 else "Moderate Risk" if pred_yield < q50 else "Low Risk"
+        limitations = [
+            "State/season yield regression captures historical macro-averages and does not model extreme localized pest/hail shocks."
+        ]
+        if imputed_fields:
+            limitations.append(
+                f"Optional numeric inputs not supplied ({', '.join(imputed_fields)}) were filled with dataset medians."
+            )
+        return JSONResponse(
+            status_code=200,
+            content={
+                "request_id": req_id,
+                "status": "completed",
+                "crop": body.crop,
+                "season": body.season,
+                "state": body.state,
+                "predicted_yield": round(pred_yield, 4),
+                "yield_unit": "tonnes_per_hectare",
+                "yield_risk_band": yield_risk_band,
+                "imputed_fields": imputed_fields,
+                "model_version": "seasonal-yield-risk-rf-v1",
+                "dataset_version": dataset_version,
+                "is_real_ai": True,
+                "limitations": limitations,
+            },
+            headers={"X-Request-Id": req_id},
+        )
 
     @app.get("/predictions/{request_id}", dependencies=[Depends(verify_api_key)])
     def get_prediction(request_id: str) -> Dict[str, Any]:

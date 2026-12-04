@@ -28,14 +28,14 @@ const Profile = lazy(() => import('./pages/Profile'));
 
 function Spinner() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '60vh', gap: 14 }}>
       <div style={{
-        width: 48, height: 48, borderRadius: '50%',
-        border: '3px solid rgba(196,163,90,0.2)',
-        borderTop: '3px solid #C4A35A',
+        width: 44, height: 44, borderRadius: '50%',
+        border: '3px solid rgba(46, 111, 64, 0.16)',
+        borderTop: '3px solid #2E6F40',
         animation: 'spin 0.8s linear infinite',
       }} />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <span style={{ fontSize: 13, fontWeight: 600, color: '#49684B' }}>Loading AgriMate...</span>
     </div>
   );
 }
@@ -55,35 +55,31 @@ class ErrorBoundary extends Component {
       return (
         <div style={{
           minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: '#040d06', color: '#F5ECD7', padding: 24, fontFamily: "'Inter', system-ui, sans-serif",
+          background: 'linear-gradient(150deg, #EEF4EC 0%, #F7F9F4 55%, #E3EDE0 100%)',
+          color: '#162C1E', padding: 24, fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
         }}>
           <div style={{
-            maxWidth: 460, width: '100%', background: 'rgba(13,27,10,0.9)',
-            border: '1px solid rgba(248,113,113,0.35)', borderRadius: 20, padding: 28, textAlign: 'center',
+            maxWidth: 460, width: '100%', background: 'rgba(252,253,249,0.94)',
+            border: '1px solid rgba(23,62,39,0.12)', borderRadius: 24, padding: 32, textAlign: 'center',
+            boxShadow: '0 24px 56px -14px rgba(21,59,36,0.18)',
           }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🌾</div>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", color: '#C4A35A', margin: '0 0 8px' }}>
+            <div style={{ fontSize: 38, marginBottom: 12 }}>🌿</div>
+            <h2 style={{ fontFamily: "'Playfair Display', serif", color: '#153B24', margin: '0 0 8px', fontSize: 24 }}>
               Something went wrong
             </h2>
-            <p style={{ color: '#A8C5A0', fontSize: 13, lineHeight: 1.6, margin: '0 0 18px' }}>
+            <p style={{ color: '#49684B', fontSize: 13, lineHeight: 1.6, margin: '0 0 20px' }}>
               {this.state.message}
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
               <button
                 onClick={() => window.location.reload()}
-                style={{
-                  background: 'linear-gradient(135deg,#4A9B3F,#2D6A1F)', color: '#F5ECD7',
-                  border: 'none', borderRadius: 10, padding: '10px 18px', fontWeight: 600, cursor: 'pointer',
-                }}
+                className="btn-primary"
               >
                 Reload Page
               </button>
               <button
                 onClick={() => { this.setState({ hasError: false, message: '' }); window.location.href = '/'; }}
-                style={{
-                  background: 'rgba(196,163,90,0.12)', color: '#C4A35A',
-                  border: '1px solid rgba(196,163,90,0.35)', borderRadius: 10, padding: '10px 18px', fontWeight: 600, cursor: 'pointer',
-                }}
+                className="btn-outline"
               >
                 Home
               </button>

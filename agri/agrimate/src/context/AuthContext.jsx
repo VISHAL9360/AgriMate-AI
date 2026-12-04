@@ -50,8 +50,13 @@ export function AuthProvider({ children }) {
         setUser(merged);
         localStorage.setItem('agrimate_user', JSON.stringify(merged));
       })
-      .catch(() => {
-        setToken(null);
+      .catch((err) => {
+        if (err?.status === 401) {
+          setToken(null);
+          localStorage.removeItem('agrimate_user');
+          setUser(null);
+          return;
+        }
         const saved = localStorage.getItem('agrimate_user');
         if (saved) {
           try { setUser(normalizeUser(JSON.parse(saved))); } catch {}

@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import PublicNavbar from '../components/Public/PublicNavbar';
+import BotanicalCard3D from '../components/ui3d/BotanicalCard3D';
 import { useLang } from '../i18n/LangContext';
+import { BookOpen } from 'lucide-react';
 
 const posts = [
   {
@@ -48,23 +50,25 @@ const posts = [
 ];
 
 const FALLBACK_ICONS = {
-  'Agronomy': '🌾', 'Market': '📈', 'Technology': '🤖',
-  'Sustainability': '💧', 'Science': '🔬', 'Innovation': '📡',
+  Agronomy: '🌾',
+  Market: '📈',
+  Technology: '🤖',
+  Sustainability: '💧',
+  Science: '🔬',
+  Innovation: '📡',
 };
 
 const handleImgError = (e, tag) => {
   e.target.onerror = null;
   e.target.style.display = 'none';
   const parent = e.target.parentElement;
-  parent.style.background = 'linear-gradient(135deg, rgba(200,232,106,0.08), rgba(74,155,63,0.12))';
+  parent.style.background = 'linear-gradient(135deg, rgba(46,111,64,0.12), rgba(91,182,98,0.18))';
   parent.style.display = 'flex';
   parent.style.alignItems = 'center';
   parent.style.justifyContent = 'center';
-  parent.style.flexDirection = 'column';
-  parent.style.gap = '8px';
   const icon = document.createElement('div');
   icon.innerText = FALLBACK_ICONS[tag] || '🌿';
-  icon.style.cssText = 'font-size:48px;opacity:0.5;';
+  icon.style.cssText = 'font-size:44px;opacity:0.75;';
   parent.appendChild(icon);
 };
 
@@ -72,47 +76,68 @@ export default function Blog() {
   const { t } = useLang();
 
   return (
-    <div style={{
-      minHeight: '100vh', background: '#1c2a0e', fontFamily: "'Inter', system-ui, sans-serif",
-      display: 'flex', flexDirection: 'column'
-    }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(165deg, #E5EFE2 0%, #F6F9F4 52%, #E3EDE0 100%)',
+        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <PublicNavbar />
-      
-      <div style={{ padding: '60px 40px', maxWidth: 1100, margin: '0 auto', color: '#fff', flex: 1 }}>
-        <div style={{ textAlign: 'center', marginBottom: 50 }}>
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            style={{ fontSize: 48, fontWeight: 900, marginBottom: 16 }}>
-            {t('blog_title').split(' ').map((w, i) => (
-              <span key={i} style={i >= 2 ? { color: '#c8e86a' } : {}}>{w} </span>
-            ))}
+
+      <div style={{ padding: 'clamp(36px, 5vw, 64px) 24px', maxWidth: 1140, margin: '0 auto', flex: 1, width: '100%' }}>
+        <div style={{ textAlign: 'center', marginBottom: 46 }}>
+          <span className="badge-green" style={{ marginBottom: 12 }}>
+            <BookOpen size={12} /> Field Research &amp; Insights
+          </span>
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="section-title"
+            style={{ fontSize: 'clamp(30px, 5vw, 46px)', marginBottom: 12 }}
+          >
+            {t('blog_title')}
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            style={{ fontSize: 16, color: 'rgba(255,255,255,0.7)' }}>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08 }}
+            style={{ fontSize: 16, color: '#49684B' }}
+          >
             {t('blog_subtitle')}
           </motion.p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 32 }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {posts.map((p, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
-              whileHover={{ y: -8 }}
-              style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 24, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer' }}>
-              <div style={{ width: '100%', height: 200, position: 'relative', background: 'linear-gradient(135deg, rgba(200,232,106,0.1), rgba(74,155,63,0.1))' }}>
-                <img
-                  src={p.img}
-                  alt={p.title}
-                  onError={e => handleImgError(e, p.tag)}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-              <div style={{ padding: 24 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <span style={{ background: 'rgba(200,232,106,0.15)', color: '#c8e86a', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{p.tag}</span>
-                  <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>{p.date}</span>
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.06 }}
+            >
+              <BotanicalCard3D style={{ padding: 0, overflow: 'hidden', height: '100%' }}>
+                <div style={{ width: '100%', height: 196, position: 'relative', background: 'rgba(46,111,64,0.08)' }}>
+                  <img
+                    src={p.img}
+                    alt={p.title}
+                    onError={(e) => handleImgError(e, p.tag)}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
                 </div>
-                <h3 style={{ fontSize: 20, fontWeight: 700, color: '#fff', lineHeight: 1.4, marginBottom: 8 }}>{p.title}</h3>
-                <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 1.5 }}>{p.excerpt}</p>
-              </div>
+                <div style={{ padding: 22 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <span className="badge-green">{p.tag}</span>
+                    <span style={{ color: '#6C8471', fontSize: 12, fontWeight: 600 }}>{p.date}</span>
+                  </div>
+                  <h3 style={{ fontSize: 18, fontWeight: 800, color: '#153B24', lineHeight: 1.35, marginBottom: 8 }}>
+                    {p.title}
+                  </h3>
+                  <p style={{ fontSize: 13, color: '#49684B', lineHeight: 1.6 }}>{p.excerpt}</p>
+                </div>
+              </BotanicalCard3D>
             </motion.div>
           ))}
         </div>

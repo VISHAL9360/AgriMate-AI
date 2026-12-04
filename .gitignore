@@ -22,6 +22,7 @@ archive (5)/
 *.onnx
 AGRIMATE_DATA/
 AGRIMATE_MODELS/
+Dataset/
 mlruns/
 dist/
 build/

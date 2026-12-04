@@ -1,26 +1,26 @@
 # AgriMate Data Quality & Coverage Report
 
-> **Generated:** 2026-12-02T16:04:43.036968+00:00
-> **Total Agricultural Images Scanned:** `67070`
+> **Generated:** 2026-12-03T16:33:44.090383+00:00
+> **Total Agricultural Images Scanned:** `85006`
 
 ## 1. Image Quality Summary
 
 | Metric | Observed Value |
 |---|---|
-| Total Images Scanned | `67070` |
-| Acceptable | `61052` |
-| Needs review | `3673` |
-| Unusable (Excluded) | `2345` |
-| Exact Duplicate Pairs (SHA-256) | `3689` |
-| Near-Duplicate Pairs (dHash) | `13954` |
-| Free Disk Space Available | `17.57 GB` (minimum for auto-download: `2.0 GB`) |
+| Total Images Scanned | `85006` |
+| Acceptable | `81023` |
+| Needs review | `3188` |
+| Unusable (Excluded) | `795` |
+| Exact Duplicate Pairs (SHA-256) | `3732` |
+| Near-Duplicate Pairs (dHash) | `20386` |
+| Free Disk Space Available | `141.34 GB` (minimum for auto-download: `2.0 GB`) |
 
 ## 2. Provenance & Verification Breakdown
 
-- **By Source Type:** `{"public_dataset": 67070}`
-- **By Geographic Origin:** `{"unknown_public_origin": 67070}`
-- **By Verification Status:** `{"unverified": 67070}`
-- **By Consent Status:** `{"not_applicable_public": 67070}`
+- **By Source Type:** `{"public_dataset": 85006}`
+- **By Geographic Origin:** `{"unknown_public_origin": 85006}`
+- **By Verification Status:** `{"unverified": 85006}`
+- **By Consent Status:** `{"not_applicable_public": 85006}`
 
 ## 3. Coverage Readiness Across Registered Plant Conditions
 

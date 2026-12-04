@@ -154,10 +154,9 @@ class AgriMateImageDataset(Dataset):
     ):
         self.records = list(records)
         self.class_to_idx = dict(class_to_idx)
-        self.label_fn = label_fn
         self.transform = transform or build_transforms(is_train=False)[0]
         self.multilabel = multilabel
-        self.targets = [self.label_fn(r, self.class_to_idx) for r in self.records]
+        self.targets = [label_fn(r, self.class_to_idx) for r in self.records]
 
     def __len__(self) -> int:
         return len(self.records)

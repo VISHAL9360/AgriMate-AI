@@ -622,3 +622,294 @@ export async function analyzeDiseaseImage(
     deduplicated: false,
   };
 }
+
+const SOIL_CLASS_GUIDANCE = {
+  alluvial: {
+    texture: 'Alluvial Loam',
+    classification: 'Fertile Alluvial Soil',
+    suitableCrops: ['Rice', 'Wheat', 'Sugarcane', 'Maize', 'Banana'],
+    recommendations: [
+      'Maintain balanced N-P-K top-dressing based on crop stage',
+      'Incorporate crop residue or compost to preserve soil organic carbon',
+      'Verify exact NPK ppm & Zn via district Soil Health Card lab test',
+    ],
+  },
+  black: {
+    texture: 'Black Cotton Clay (Vertisol)',
+    classification: 'High Moisture-Retentive Soil',
+    suitableCrops: ['Cotton', 'Soybean', 'Sorghum', 'Wheat', 'Gram'],
+    recommendations: [
+      'Ensure surface drainage ridges during heavy monsoon to prevent waterlogging',
+      'Apply phosphorus in split/band placement for better availability in clay soils',
+      'Confirm soil pH and micronutrient Zn/Fe via Soil Health Card lab test',
+    ],
+  },
+  clay: {
+    texture: 'Clayey Soil',
+    classification: 'Heavy Moisture-Retentive Soil',
+    suitableCrops: ['Rice', 'Sugarcane', 'Wheat', 'Gram'],
+    recommendations: [
+      'Add Farm Yard Manure (FYM) or green manure to improve soil tilth and aeration',
+      'Avoid tillage when overly wet to prevent compaction',
+      'Confirm exact NPK & pH via Soil Health Card lab test',
+    ],
+  },
+  red: {
+    texture: 'Red Loamy / Sandy Clay',
+    classification: 'Well-Drained Red Soil',
+    suitableCrops: ['Groundnut', 'Maize', 'Chilli', 'Millets', 'Cotton'],
+    recommendations: [
+      'Apply organic compost/FYM to boost water retention and cation exchange capacity',
+      'Check pH and supplement Ca/Mg/Zn if slightly acidic',
+      'Confirm exact NPK levels via Soil Health Card lab test',
+    ],
+  },
+  laterite: {
+    texture: 'Laterite Soil',
+    classification: 'Iron/Aluminium-Rich Acidic Soil',
+    suitableCrops: ['Coconut', 'Banana', 'Cashew', 'Tapioca'],
+    recommendations: [
+      'Test soil pH and apply agricultural lime if pH < 5.5',
+      'Enrich with organic matter and split potassium applications',
+      'Confirm exact NPK levels via Soil Health Card lab test',
+    ],
+  },
+  sandy: {
+    texture: 'Sandy / Arid Soil',
+    classification: 'Light Rapid-Draining Soil',
+    suitableCrops: ['Groundnut', 'Bajra', 'Mustard', 'Watermelon'],
+    recommendations: [
+      'Use frequent light irrigation (drip/sprinkler) and split nitrogen doses',
+      'Incorporate vermicompost or FYM to reduce nutrient leaching',
+      'Confirm exact NPK levels via Soil Health Card lab test',
+    ],
+  },
+  arid: {
+    texture: 'Arid / Desert Sandy Loam',
+    classification: 'Low-Moisture Arid Soil',
+    suitableCrops: ['Bajra', 'Mustard', 'Guar', 'Cumin', 'Groundnut'],
+    recommendations: [
+      'Adopt drip irrigation and mulching to minimize evaporation loss',
+      'Apply FYM/compost to improve water-holding capacity and organic carbon',
+      'Confirm salinity/EC, pH, and NPK via Soil Health Card lab test',
+    ],
+  },
+  mountain: {
+    texture: 'Mountain / Forest Loam',
+    classification: 'Highland Organic-Rich Soil',
+    suitableCrops: ['Apple', 'Potato', 'Maize', 'Cherry', 'Peas'],
+    recommendations: [
+      'Practice contour bunding/terracing to control hillside soil erosion',
+      'Check soil acidity and apply lime if pH drops below 5.5',
+      'Confirm boron, zinc, and NPK levels via Soil Health Card lab test',
+    ],
+  },
+  yellow: {
+    texture: 'Red-Yellow Loamy Soil',
+    classification: 'Iron-Oxide Hydrated Soil',
+    suitableCrops: ['Rice', 'Maize', 'Groundnut', 'Pulses'],
+    recommendations: [
+      'Supplement phosphorus and zinc with organic compost for better root vigor',
+      'Maintain bunding during Kharif rains to avoid nutrient runoff',
+      'Confirm exact pH and NPK levels via Soil Health Card lab test',
+    ],
+  },
+};
+
+function _matchSoilGuidance(label = '') {
+  const low = String(label).toLowerCase();
+  for (const [k, info] of Object.entries(SOIL_CLASS_GUIDANCE)) {
+    if (low.includes(k)) return info;
+  }
+  return {
+    texture: formatClassLabel(label) || 'Soil Sample',
+    classification: 'Visually Classified Soil',
+    suitableCrops: [],
+    recommendations: ['Confirm physical texture, pH, and NPK nutrients with a Soil Health Card lab test before bulk fertilizer purchase.'],
+  };
+}
+
+export async function analyzeSoilImage(
+  req,
+  { location = '', fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = 12000 } = {},
+) {
+  const imageInput = extractImageInput(req);
+  if (!imageInput?.buffer?.length) {
+    return {
+      rejected: true,
+      status: 400,
+      error: 'Soil image is required',
+      recommendation: 'Upload a clear daylight photograph of bare field soil.',
+    };
+  }
+
+  const baseUrl = (mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).replace(/\/$/, '');
+  const endpoint = `${baseUrl}/predict/soil`;
+  const effectiveKey = apiKey || process.env.ML_API_KEY || '';
+  const incomingReqId = req.headers?.['x-request-id'] || '';
+
+  try {
+    const formData = new FormData();
+    const blob = new Blob([imageInput.buffer], { type: imageInput.mimeType || 'image/jpeg' });
+    formData.append('image', blob, imageInput.filename || 'soil.jpg');
+
+    const headers = {};
+    if (effectiveKey) headers['X-API-Key'] = effectiveKey;
+    if (incomingReqId) headers['X-Request-Id'] = incomingReqId;
+
+    const resp = await fetchImpl(endpoint, {
+      method: 'POST',
+      body: formData,
+      headers,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const data = await resp.json().catch(() => null);
+
+    if (resp.status === 422 || resp.status === 400 || resp.status === 413) {
+      return {
+        rejected: true,
+        status: resp.status,
+        requestId: data?.request_id || incomingReqId,
+        error: data?.error || data?.detail || 'Soil image failed quality verification',
+        quality: data?.quality_details || null,
+        recommendation: data?.quality_details?.instructions?.[0] || 'Upload a sharp, well-lit bare soil photograph.',
+      };
+    }
+    if (!resp.ok || !data || typeof data !== 'object' || !('predicted_condition' in data)) {
+      return {
+        unavailable: true,
+        status: resp.status || 503,
+        requestId: data?.request_id || incomingReqId,
+        error: data?.error || data?.detail || 'Soil ML service unavailable.',
+        isRealAI: false,
+        usedRealAI: false,
+      };
+    }
+
+    const rawLabel = String(data.predicted_condition || 'unknown_or_non_soil');
+    const oodRejected = rawLabel === 'unknown_or_non_soil' || data.supported_class_status === 'unsupported';
+    const rawConf = Number(data.confidence ?? 0);
+    const confidence = Number.isFinite(rawConf)
+      ? Math.round((rawConf <= 1.0 && rawConf >= 0 ? rawConf * 100 : rawConf) * 10) / 10
+      : 0;
+    const guidance = oodRejected
+      ? {
+          texture: 'Unverified / Non-Soil Image',
+          classification: 'Low Confidence or Non-Soil Input',
+          suitableCrops: [],
+          recommendations: ['Retake a close-up photo of bare soil in natural daylight without leaves or sky blocking the frame.'],
+        }
+      : _matchSoilGuidance(rawLabel);
+
+    return {
+      requestId: data.request_id || incomingReqId,
+      model: 'AgriMate-Soil-CNN (PyTorch / FastAPI)',
+      architecture: 'Soil CNN + OODCalibrator',
+      analysisType: 'Deep Learning — AgriMate Soil CNN',
+      framework: 'PyTorch / FastAPI',
+      inputSize: '224x224',
+      isRealAI: true,
+      usedRealAI: true,
+      modelVersion: data.model_version || 'soil-classifier-v1',
+      datasetVersion: data.dataset_version || '1.0.0',
+      predictionStatus: data.prediction_status || (oodRejected ? 'Unknown condition' : 'Supported prediction'),
+      oodRejected,
+      expertReviewRequired: Boolean(data.expert_review_required ?? oodRejected),
+      rawClass: rawLabel,
+      texture: guidance.texture,
+      classification: guidance.classification,
+      confidence,
+      top3: Array.isArray(data.top3)
+        ? data.top3.map(item => ({
+            class: formatClassLabel(item.label || item.class || ''),
+            confidence: item.confidence <= 1.0 ? Math.round(item.confidence * 1000) / 10 : item.confidence,
+          }))
+        : [],
+      suitableCrops: guidance.suitableCrops,
+      recommendations: guidance.recommendations,
+      limitations: Array.isArray(data.limitations) ? data.limitations : [],
+      quality: data.quality_details || null,
+      freshness: buildFreshness({
+        dataType: 'soil_test',
+        source: `AgriMate Soil CNN (${data.model_version || 'soil-classifier-v1'})`,
+        location,
+        qualityStatus: 'valid',
+        validationStatus: oodRejected ? 'unverified' : 'verified',
+      }),
+    };
+  } catch (err) {
+    const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    return {
+      unavailable: true,
+      timeout: isTimeout,
+      status: isTimeout ? 504 : 503,
+      requestId: incomingReqId,
+      error: err?.message || 'Soil ML service unreachable',
+      isRealAI: false,
+      usedRealAI: false,
+    };
+  }
+}
+
+async function postMlJson(
+  endpointPath,
+  payload,
+  { validateData, unavailableMessage, unreachableMessage, fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = 8000 } = {},
+) {
+  const baseUrl = (mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).replace(/\/$/, '');
+  const endpoint = `${baseUrl}${endpointPath}`;
+  const effectiveKey = apiKey || process.env.ML_API_KEY || '';
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (effectiveKey) headers['X-API-Key'] = effectiveKey;
+    const resp = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const data = await resp.json().catch(() => null);
+    if (!resp.ok || (validateData && !validateData(data))) {
+      return { ok: false, status: resp.status, error: data?.error || data?.detail || unavailableMessage };
+    }
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, status: 503, error: err?.message || unreachableMessage };
+  }
+}
+
+export async function callCropRecommendService(payload, options = {}) {
+  return postMlJson('/predict/crop-recommend', payload, {
+    ...options,
+    validateData: d => Boolean(d?.recommended_crop),
+    unavailableMessage: 'Crop recommender unavailable',
+    unreachableMessage: 'Crop recommender unreachable',
+  });
+}
+
+export async function callFertilizerRecommendService(payload, options = {}) {
+  return postMlJson('/predict/fertilizer', payload, {
+    ...options,
+    validateData: d => Boolean(d?.recommended_fertilizer),
+    unavailableMessage: 'Fertilizer recommender unavailable',
+    unreachableMessage: 'Fertilizer recommender unreachable',
+  });
+}
+
+export async function callSeasonalRiskService(payload, options = {}) {
+  return postMlJson('/predict/risk', payload, {
+    ...options,
+    validateData: d => Boolean(d?.risk_category),
+    unavailableMessage: 'Seasonal risk service unavailable',
+    unreachableMessage: 'Seasonal risk service unreachable',
+  });
+}
+
+export async function callYieldPredictService(payload, options = {}) {
+  return postMlJson('/predict/yield', payload, {
+    ...options,
+    validateData: d => d?.predicted_yield !== undefined && d?.predicted_yield !== null,
+    unavailableMessage: 'Yield risk model unavailable',
+    unreachableMessage: 'Yield risk service unreachable',
+  });
+}

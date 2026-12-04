@@ -212,7 +212,7 @@ class OODCalibrator:
 
         # Fit normalized class centroids in penultimate embedding space
         centroids: Dict[str, List[float]] = {}
-        cos_sims_correct: List[float] = []
+        per_class_p5: List[float] = []
         if len(val_embeddings) > 0:
             norms = np.linalg.norm(val_embeddings, axis=1, keepdims=True)
             normed = val_embeddings / np.clip(norms, 1e-8, None)
@@ -223,7 +223,7 @@ class OODCalibrator:
                     mean_vec = mean_vec / max(1e-8, float(np.linalg.norm(mean_vec)))
                     centroids[name] = mean_vec.tolist()
                     sims = normed[mask] @ mean_vec
-                    cos_sims_correct.extend(sims.tolist())
+                    per_class_p5.append(float(np.percentile(sims, 5)))
 
         energies = compute_energy_score(val_logits, temperature=t) if len(val_logits) else np.array([0.0])
         pct = float(c.get("max_energy_percentile", 95.0))
@@ -232,8 +232,8 @@ class OODCalibrator:
 
         min_cos_default = float(c.get("min_embedding_cosine_sim", 0.55))
         adaptive_cos = (
-            min(min_cos_default, float(np.percentile(cos_sims_correct, 5)) - 0.08)
-            if cos_sims_correct
+            min(min_cos_default, min(per_class_p5) - 0.08)
+            if per_class_p5
             else min_cos_default
         )
 
@@ -296,15 +296,12 @@ class OODCalibrator:
         ood_energy_flag = self.energy_threshold != 0.0 and energy > self.energy_threshold
         ood_embed_flag = cos_sim is not None and cos_sim < self.min_cosine_similarity
 
-        if ood_energy_flag and ood_embed_flag:
+        extreme_embed_ood = cos_sim is not None and cos_sim < min(0.15, self.min_cosine_similarity * 0.5)
+        if (ood_energy_flag and ood_embed_flag) or top_prob < self.low_conf_threshold or extreme_embed_ood:
             decision = "Unsupported crop" if is_crop_stage else "Unknown condition"
-            evidence_tier = "Unknown condition"
+            evidence_tier = decision
             expert_required = True
-        elif top_prob < self.low_conf_threshold or ood_energy_flag or ood_embed_flag:
-            decision = "Unsupported crop" if is_crop_stage and top_prob < self.low_conf_threshold else "Unknown condition"
-            evidence_tier = "Unknown condition" if decision != "Unsupported crop" else "Unsupported crop"
-            expert_required = True
-        elif top_prob < self.strong_conf_threshold or margin < self.min_top2_margin:
+        elif top_prob < self.strong_conf_threshold or margin < self.min_top2_margin or ood_energy_flag or ood_embed_flag:
             decision = "Low-confidence prediction"
             evidence_tier = "Possible disease — Expert verification needed"
             expert_required = True

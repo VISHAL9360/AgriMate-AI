@@ -1,7 +1,8 @@
 """Layer 4 tabular ML trainers (Crop NPK, Fertilizer, Weather/Yield Risk) from D:\\AGRIMATE_DATA CSVs."""
 import argparse
-from pathlib import Path
+from datetime import datetime, timezone
 import json
+from pathlib import Path
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -17,12 +18,34 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 try:
+    from xgboost import XGBClassifier
+
+    XGB_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    XGBClassifier = None
+    XGB_AVAILABLE = False
+
+try:
+    from lightgbm import LGBMClassifier
+
+    LGBM_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    LGBMClassifier = None
+    LGBM_AVAILABLE = False
+
+try:
     from .env_inspector import load_ml_config, resolve_ml_paths
+    from .tabular_wrappers import StringLabelWrapper as _StringLabelWrapper
+    from .tabular_wrappers import make_lgbm as _make_lgbm
+    from .tabular_wrappers import make_xgb as _make_xgb
 except ImportError:  # pragma: no cover
     repo_root = Path(__file__).resolve().parents[1]
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
     from ml_platform.env_inspector import load_ml_config, resolve_ml_paths
+    from ml_platform.tabular_wrappers import StringLabelWrapper as _StringLabelWrapper
+    from ml_platform.tabular_wrappers import make_lgbm as _make_lgbm
+    from ml_platform.tabular_wrappers import make_xgb as _make_xgb
 
 
 def _find_csvs(folder: Path) -> List[Path]:
@@ -76,21 +99,34 @@ def _train_classification_csv(
     num_cols = [c for c in X.columns if pd.api.types.is_numeric_dtype(X[c])]
     cat_cols = [c for c in X.columns if c not in num_cols]
 
-    pre = ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), num_cols),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
-        ],
-        remainder="drop",
-    )
+    def _build_pre() -> ColumnTransformer:
+        return ColumnTransformer(
+            transformers=[
+                ("num", StandardScaler(), num_cols),
+                ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+            ],
+            remainder="drop",
+        )
 
-    candidates = {
-        "logistic_regression": Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=500))]),
-        "random_forest": Pipeline([("pre", pre), ("clf", RandomForestClassifier(n_estimators=120, random_state=42))]),
+    min_cls_all = int(y.value_counts().min())
+    has_holdout = len(df) >= 40 and min_cls_all >= 6
+    if has_holdout:
+        X_cv, X_te, y_cv, y_te = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    else:
+        X_cv, y_cv = X, y
+        X_te, y_te = None, None
+
+    candidates: Dict[str, Pipeline] = {
+        "logistic_regression": Pipeline([("pre", _build_pre()), ("clf", LogisticRegression(max_iter=600))]),
+        "random_forest": Pipeline([("pre", _build_pre()), ("clf", RandomForestClassifier(n_estimators=150, random_state=42, n_jobs=-1))]),
     }
+    if XGB_AVAILABLE and len(df) >= 30:
+        candidates["xgboost"] = Pipeline([("pre", _build_pre()), ("clf", _StringLabelWrapper(_make_xgb))])
+    if LGBM_AVAILABLE and len(df) >= 30:
+        candidates["lightgbm"] = Pipeline([("pre", _build_pre()), ("clf", _StringLabelWrapper(_make_lgbm))])
 
-    min_cls = int(y.value_counts().min())
-    n_splits = max(2, min(5, min_cls))
+    min_cls_cv = int(y_cv.value_counts().min())
+    n_splits = max(2, min(5, min_cls_cv))
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
 
     metrics: Dict[str, Any] = {}
@@ -98,25 +134,44 @@ def _train_classification_csv(
     best_f1 = -1.0
     best_pipe = None
     for name, pipe in candidates.items():
-        preds = cross_val_predict(pipe, X, y, cv=cv)
-        acc = round(float(accuracy_score(y, preds)), 4)
-        mf1 = round(float(f1_score(y, preds, average="macro", zero_division=0)), 4)
-        metrics[name] = {"cv_accuracy": acc, "cv_macro_f1": mf1}
-        if mf1 > best_f1:
-            best_f1 = mf1
-            best_name = name
-            best_pipe = pipe
+        try:
+            preds = cross_val_predict(pipe, X_cv, y_cv, cv=cv)
+            acc = round(float(accuracy_score(y_cv, preds)), 4)
+            mf1 = round(float(f1_score(y_cv, preds, average="macro", zero_division=0)), 4)
+            metrics[name] = {"cv_accuracy": acc, "cv_macro_f1": mf1}
+            if mf1 > best_f1:
+                best_f1 = mf1
+                best_name = name
+                best_pipe = pipe
+        except Exception as exc:
+            metrics[name] = {"error": f"{type(exc).__name__}: {exc}"}
 
     assert best_pipe is not None
+    test_metrics: Optional[Dict[str, Any]] = None
+    if has_holdout and X_te is not None and y_te is not None:
+        best_pipe.fit(X_cv, y_cv)
+        te_preds = best_pipe.predict(X_te)
+        test_metrics = {
+            "test_rows": int(len(y_te)),
+            "test_accuracy": round(float(accuracy_score(y_te, te_preds)), 4),
+            "test_macro_f1": round(float(f1_score(y_te, te_preds, average="macro", zero_division=0)), 4),
+        }
+
+    # Final refit on all rows after honest CV + holdout evaluation
     best_pipe.fit(X, y)
+    num_medians = {c: round(float(pd.to_numeric(X[c], errors="coerce").median()), 4) for c in num_cols}
     out_model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(
         {
             "pipeline": best_pipe,
             "feature_columns": list(X.columns),
+            "numeric_columns": num_cols,
+            "numeric_medians": num_medians,
+            "categorical_columns": cat_cols,
             "target_column": target_col,
             "classes": sorted(y.unique().tolist()),
             "source_csv": str(csv_file),
+            "best_model": best_name,
         },
         out_model_path,
     )
@@ -125,12 +180,18 @@ def _train_classification_csv(
         "status": "trained",
         "csv": str(csv_file),
         "rows": int(len(df)),
+        "feature_schema": {"numeric": num_cols, "categorical": cat_cols},
         "target_column": target_col,
         "num_classes": int(y.nunique()),
+        "classes": sorted(y.unique().tolist()),
         "cv_folds": n_splits,
         "best_model": best_name,
         "metrics": metrics,
+        "holdout_test_metrics": test_metrics,
         "artifact_path": str(out_model_path),
+        "known_limitations": [
+            "Tabular recommendations depend on accurate lab/sensor NPK and weather inputs; regional micro-climate shifts not in training CSVs require local agronomy validation."
+        ],
     }
 
 
@@ -185,16 +246,34 @@ def _train_yield_regression_csv(
     pipe.fit(X_tr, y_tr)
     preds = pipe.predict(X_te)
     out_model_path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"pipeline": pipe, "feature_columns": list(X.columns), "target_column": target_col}, out_model_path)
+    num_medians = {c: round(float(pd.to_numeric(X[c], errors="coerce").median()), 4) for c in num_cols}
+    q = y.quantile([0.25, 0.5, 0.75]).to_dict()
+    joblib.dump(
+        {
+            "pipeline": pipe,
+            "feature_columns": list(X.columns),
+            "numeric_columns": num_cols,
+            "numeric_medians": num_medians,
+            "categorical_columns": cat_cols,
+            "target_column": target_col,
+            "yield_quantiles": {str(round(k, 2)): round(float(v), 4) for k, v in q.items()},
+            "source_csv": str(csv_file),
+        },
+        out_model_path,
+    )
     return {
         "task": "weather_yield_risk",
         "status": "trained",
         "csv": str(csv_file),
         "rows_used": int(len(df)),
+        "feature_schema": {"numeric": num_cols, "categorical": cat_cols},
         "target_column": target_col,
         "test_mae": round(float(mean_absolute_error(y_te, preds)), 4),
         "test_r2": round(float(r2_score(y_te, preds)), 4),
         "artifact_path": str(out_model_path),
+        "known_limitations": [
+            "State/season yield regression captures historical macro-averages and does not model extreme localized pest/hail shocks."
+        ],
     }
 
 
@@ -202,6 +281,8 @@ def run_all_tabular_trainers(tabular_root: Path, models_root: Path) -> Dict[str,
     """Train tabular ML artifacts for every verified CSV module found under D:\\AGRIMATE_DATA\\tabular_and_other."""
     tab_out_dir = models_root / "tabular"
     results = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "tabular_root": str(tabular_root),
         "crop_soil_npk": _train_classification_csv(
             _find_csvs(tabular_root / "crop_soil_npk"),
             tab_out_dir / "crop_recommender.joblib",
@@ -220,6 +301,11 @@ def run_all_tabular_trainers(tabular_root: Path, models_root: Path) -> Dict[str,
         ),
         "mandi_market_prices_files": [str(p) for p in _find_csvs(tabular_root / "mandi_market_prices")],
     }
+    report_path = models_root / "reports" / "tabular_models_report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2)
+    results["report_path"] = str(report_path)
     return results
 
 

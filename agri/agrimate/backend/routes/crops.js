@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { isDbConnected, requireDbConnected } from '../middleware/dbGuard.js';
 import { requireObjectId } from '../middleware/validate.js';
 import CropRecommendation from '../models/CropRecommendation.js';
 import User from '../models/User.js';
+import { callCropRecommendService } from '../utils/diseaseMl.js';
 
 const router = Router();
 
@@ -54,18 +56,56 @@ const DEFAULT_REC = {
 
 /* POST /api/crops/recommend */
 router.post('/recommend', requireAuth, async (req, res) => {
-  const { soil, season, save = false } = req.body;
+  const { soil, season, save = false, nitrogen, phosphorus, potassium, temperature, humidity, ph, rainfall } = req.body;
   if (!season) return res.status(400).json({ error: 'season is required' });
 
-  const user      = await User.findById(req.user.id);
+  const user      = isDbConnected() ? await User.findById(req.user.id) : null;
   const soilKey   = soil || user?.farm?.soilType || 'Loamy';
-  const seasonKey = season.startsWith('Kharif') ? 'Kharif' : 'Rabi';
+  const seasonKey = season.startsWith('Kharif') ? 'Kharif' : season.startsWith('Zaid') ? 'Zaid' : 'Rabi';
   const state     = user?.location?.state    || 'Punjab';
   const district  = user?.location?.district || '';
   const village   = user?.location?.village  || '';
   const area      = user?.farm?.area || 12;
 
-  const items = RECS[soilKey]?.[seasonKey] || DEFAULT_REC[seasonKey];
+  let items = RECS[soilKey]?.[seasonKey] || DEFAULT_REC[seasonKey] || DEFAULT_REC.Kharif;
+  let aiModel = 'AgriMate-RuleFallback-v1';
+  let usedRealAI = false;
+  let basedOn = ['soil_type', 'location', 'season', 'rule_fallback'];
+
+  const hasNumericInputs = [nitrogen, phosphorus, potassium, temperature, humidity, ph, rainfall]
+    .every(v => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)));
+
+  if (hasNumericInputs) {
+    const mlRes = await callCropRecommendService({
+      nitrogen: Number(nitrogen),
+      phosphorus: Number(phosphorus),
+      potassium: Number(potassium),
+      temperature: Number(temperature),
+      humidity: Number(humidity),
+      ph: Number(ph),
+      rainfall: Number(rainfall),
+      soil_type: soilKey,
+      season: seasonKey,
+      top_k: 5,
+    });
+    if (mlRes.ok && Array.isArray(mlRes.data?.top_recommendations) && mlRes.data.top_recommendations.length) {
+      items = mlRes.data.top_recommendations.map(rec => ({
+        name: String(rec.crop).replace(/\b\w/g, c => c.toUpperCase()),
+        variety: 'Recommended by NPK/Climate ML',
+        yield: 'Region-dependent',
+        profit: 'Market-dependent',
+        roi: '-',
+        suitability: Math.round(Number(rec.confidence || 0) * 100),
+        sowingWindow: seasonKey === 'Kharif' ? 'Jun–Jul' : seasonKey === 'Rabi' ? 'Oct–Nov' : 'Mar–May',
+        harvestDays: 120,
+        waterNeeds: 'Medium',
+        marketDemand: 'High',
+      }));
+      aiModel = mlRes.data.model_version || 'crop-recommender-ml-v1';
+      usedRealAI = true;
+      basedOn = ['soil_npk', 'ph', 'climate', 'ml_crop_recommender'];
+    }
+  }
 
   const payload = {
     user: req.user.id,
@@ -73,35 +113,35 @@ router.post('/recommend', requireAuth, async (req, res) => {
     location: { state, district, village },
     farmArea: area,
     recommendations: items,
-    aiModel: 'AgriMate-CropAI-v1',
-    basedOn: ['soil_type', 'location', 'season', 'market_prices'],
+    aiModel,
+    basedOn,
     isSaved: Boolean(save),
   };
 
-  if (save) {
+  if (save && isDbConnected()) {
     const record = await CropRecommendation.create(payload);
-    return res.status(201).json({ recommendations: items, meta: { soil: soilKey, season: seasonKey, state, area }, id: record._id });
+    return res.status(201).json({ recommendations: items, meta: { soil: soilKey, season: seasonKey, state, area, aiModel, usedRealAI, persisted: true }, id: record._id });
   }
 
-  res.json({ recommendations: items, meta: { soil: soilKey, season: seasonKey, state, area } });
+  res.json({ recommendations: items, meta: { soil: soilKey, season: seasonKey, state, area, aiModel, usedRealAI, persisted: false } });
 });
 
 /* GET /api/crops/history */
-router.get('/history', requireAuth, async (req, res) => {
+router.get('/history', requireAuth, requireDbConnected, async (req, res) => {
   const records = await CropRecommendation.find({ user: req.user.id })
     .sort({ createdAt: -1 }).limit(10).lean();
   res.json({ records });
 });
 
 /* GET /api/crops/:id */
-router.get('/:id', requireAuth, requireObjectId('id'), async (req, res) => {
+router.get('/:id', requireAuth, requireDbConnected, requireObjectId('id'), async (req, res) => {
   const record = await CropRecommendation.findOne({ _id: req.params.id, user: req.user.id });
   if (!record) return res.status(404).json({ error: 'Not found' });
   res.json(record);
 });
 
 /* PATCH /api/crops/:id/save */
-router.patch('/:id/save', requireAuth, requireObjectId('id'), async (req, res) => {
+router.patch('/:id/save', requireAuth, requireDbConnected, requireObjectId('id'), async (req, res) => {
   const record = await CropRecommendation.findOneAndUpdate(
     { _id: req.params.id, user: req.user.id },
     { isSaved: true }, { new: true }

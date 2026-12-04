@@ -39,15 +39,27 @@ export async function api(path, { method = 'GET', body, formData, auth = true } 
     payload = JSON.stringify(body);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    body: formData || payload,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: formData || payload,
+    });
+  } catch {
+    throw new ApiError(
+      'Cannot reach the backend API server (expected on http://localhost:5001). Start the backend server and try again.',
+      0
+    );
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(data.error || 'Request failed', res.status, data);
+    const fallback =
+      res.status >= 500
+        ? 'Backend API server (port 5001) is not running or unreachable.'
+        : 'Request failed';
+    throw new ApiError(data.error || fallback, res.status, data);
   }
   return data;
 }

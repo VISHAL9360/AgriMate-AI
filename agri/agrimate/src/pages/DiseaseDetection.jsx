@@ -1,39 +1,22 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ScanLine, CloudUpload, Bug, Shield, CheckCircle,
-  AlertTriangle, X, Camera, FlipHorizontal, BookOpen,
+  AlertTriangle, X, Camera, FlipHorizontal, Eye, Sparkles, Activity,
 } from 'lucide-react';
 import VoiceBar from '../components/VoiceBar';
-import AIPanel  from '../components/AIPanel';
+import AIPanel from '../components/AIPanel';
+import BotanicalCard3D from '../components/ui3d/BotanicalCard3D';
+import DiseaseScanner3D from '../components/ui3d/DiseaseScanner3D';
 import { useLang } from '../i18n/LangContext';
 import { analysisApi } from '../api';
 
-/* ─── dummy result ─────────────────────────────────────────── */
-const dummyResult = {
-  disease: 'Wheat Leaf Rust (Puccinia triticina)',
-  confidence: 96.8,
-  severity: 'High',
-  affectedArea: '30–40%',
-  treatments: [
-    { name: 'Propiconazole 25% EC', dosage: '0.1% solution', method: 'Foliar spray immediately', type: 'Chemical' },
-    { name: 'Tebuconazole 25.9% EC', dosage: '0.1% solution', method: 'Alternate spray', type: 'Chemical' },
-    { name: 'Pseudomonas fluorescens', dosage: '10g/liter', method: 'For mild early stages', type: 'Biological' },
-  ],
-  preventive: [
-    'Use resistant varieties (HD-2967, PBW-550) next season',
-    'Avoid excessive nitrogen application',
-    'Ensure proper spacing for aeration',
-  ],
-};
-
 const sampleResults = [
-  { disease: 'Yellow Rust',    crop: 'Wheat',   confidence: '94%', severity: 'Medium', color: '#C4A35A' },
-  { disease: 'Leaf Blight',    crop: 'Cotton',  confidence: '91%', severity: 'High',   color: '#F87171' },
-  { disease: 'Powdery Mildew', crop: 'Mustard', confidence: '88%', severity: 'Low',    color: '#4ADE80' },
+  { disease: 'Yellow Rust', crop: 'Wheat', confidence: '94%', severity: 'Medium', color: '#C99A3B' },
+  { disease: 'Leaf Blight', crop: 'Cotton', confidence: '91%', severity: 'High', color: '#D64545' },
+  { disease: 'Powdery Mildew', crop: 'Mustard', confidence: '88%', severity: 'Low', color: '#2E8B4E' },
 ];
 
-/* ─── voice & explanation builders ─────────────────────────── */
 function isHealthyResult(r) {
   return Boolean(r?.isHealthy) || r?.severity === 'None' || String(r?.disease || '').toLowerCase().includes('healthy');
 }
@@ -111,80 +94,138 @@ function buildNextSteps(r) {
   return steps;
 }
 
-/* ─── main component ───────────────────────────────────────── */
+function ConfidenceArc({ score = 0, healthy = true }) {
+  const pct = Math.max(0, Math.min(100, Number(score) || 0));
+  const r = 42;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  const color = healthy ? '#2E8B4E' : pct >= 70 ? '#D64545' : '#D98C1F';
+
+  return (
+    <div style={{ position: 'relative', width: 108, height: 108, flexShrink: 0 }}>
+      <svg width={108} height={108} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={54} cy={54} r={r} fill="none" stroke="rgba(23,62,39,0.1)" strokeWidth={9} />
+        <motion.circle
+          cx={54}
+          cy={54}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={9}
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          initial={{ strokeDashoffset: circ }}
+          animate={{ strokeDashoffset: offset }}
+          transition={{ duration: 1.1, ease: 'easeOut' }}
+        />
+      </svg>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <span style={{ fontSize: 21, fontWeight: 800, color: '#153B24', lineHeight: 1 }}>{pct}%</span>
+        <span style={{ fontSize: 10, fontWeight: 700, color: '#6C8471', marginTop: 2 }}>Confidence</span>
+      </div>
+    </div>
+  );
+}
+
 export default function DiseaseDetection() {
-  const [image,        setImage]        = useState(null);
-  const [loading,      setLoading]      = useState(false);
-  const [result,       setResult]       = useState(null);
-  const [dragging,     setDragging]     = useState(false);
-  const [cameraOpen,   setCameraOpen]   = useState(false);
-  const [facingMode,   setFacingMode]   = useState('environment');
-  const [accessMode,   setAccessMode]   = useState(false);
-  const [autoSpoke,    setAutoSpoke]    = useState(false);
+  const [image, setImage] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [facingMode, setFacingMode] = useState('environment');
+  const [accessMode, setAccessMode] = useState(false);
   const [qualityError, setQualityError] = useState(null);
-  const [showGradcam,  setShowGradcam]  = useState(true);
+  const [serviceError, setServiceError] = useState('');
+  const [showGradcam, setShowGradcam] = useState(true);
   const { t } = useLang();
 
-  const videoRef  = useRef(null);
+  const videoRef = useRef(null);
   const streamRef = useRef(null);
   const voiceText = result ? buildVoiceScript(result) : '';
 
-  /* ── camera helpers ── */
-  const startCamera = async () => {
+  const startCamera = useCallback(async (mode = facingMode) => {
     try {
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { facingMode: mode, width: { ideal: 1280 }, height: { ideal: 720 } },
       });
       streamRef.current = stream;
-      if (videoRef.current) videoRef.current.srcObject = stream;
       setCameraOpen(true);
+      setTimeout(() => {
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      }, 60);
     } catch {
       alert('Camera permission denied or not available on this device.');
     }
-  };
+  }, [facingMode]);
 
   const stopCamera = () => {
-    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
     streamRef.current = null;
     setCameraOpen(false);
   };
 
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    };
+  }, []);
+
   const capturePhoto = () => {
-    const video  = videoRef.current;
+    const video = videoRef.current;
+    if (!video) return;
     const canvas = document.createElement('canvas');
-    canvas.width  = video.videoWidth;
+    canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
     setImage(canvas.toDataURL('image/jpeg'));
+    setQualityError(null);
+    setServiceError('');
     stopCamera();
   };
 
   const flipCamera = () => {
-    setFacingMode(f => f === 'environment' ? 'user' : 'environment');
+    const next = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(next);
+    if (cameraOpen) startCamera(next);
   };
 
-  useEffect(() => {
-    if (cameraOpen) startCamera();
-  }, [facingMode, cameraOpen]);  // eslint-disable-line
-
-  /* ── file upload ── */
   const handleFile = (file) => {
     if (!file) return;
     setQualityError(null);
+    setServiceError('');
+    setResult(null);
     const reader = new FileReader();
-    reader.onload = e => setImage(e.target.result);
+    reader.onload = (e) => setImage(e.target.result);
     reader.readAsDataURL(file);
   };
 
-  /* ── analyze ── */
   const analyze = async ({ skipQuality = false } = {}) => {
     if (!image) return;
     setLoading(true);
-    setAutoSpoke(false);
     setQualityError(null);
+    setServiceError('');
     try {
       const data = await analysisApi.disease(image, { skipQuality });
       setResult(data);
+      if (window.speechSynthesis) {
+        setTimeout(() => {
+          const utt = new SpeechSynthesisUtterance(buildVoiceScript(data));
+          utt.lang = 'en-IN';
+          utt.rate = 0.92;
+          window.speechSynthesis.speak(utt);
+        }, 650);
+      }
     } catch (err) {
       if (err?.status === 422 || err?.status === 400) {
         setQualityError({
@@ -193,56 +234,44 @@ export default function DiseaseDetection() {
           recommendation: err.data?.recommendation || 'Capture a sharp, well-lit close-up photo in natural daylight.',
         });
       } else {
-        setResult(dummyResult);
+        setServiceError(
+          err?.message || 'Detection service is currently unavailable. Please verify backend / ML service connectivity and try again.'
+        );
       }
     } finally {
       setLoading(false);
     }
   };
 
-  /* ── auto-voice after result ── */
-  useEffect(() => {
-    if (result && !autoSpoke) {
-      setAutoSpoke(true);
-      // small delay so UI renders first
-      setTimeout(() => {
-        const utt = new SpeechSynthesisUtterance(buildVoiceScript(result));
-        utt.lang = 'en-IN'; utt.rate = 0.9;
-        window.speechSynthesis.speak(utt);
-      }, 800);
-    }
-  }, [result, autoSpoke]);
-
-  const FS = accessMode ? 16 : 14; // font scale
+  const FS = accessMode ? 16 : 14;
+  const healthy = result ? isHealthyResult(result) : true;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-
-      {/* ── Header row ── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <div style={{ fontFamily: "'Playfair Display', serif", fontSize: accessMode ? 34 : 28, fontWeight: 700, color: '#4ADE80' }}>
-            🌿 {t('disease')}
-          </div>
-          <div style={{ color: '#A8C5A0', fontSize: FS, marginTop: 4 }}>
-            {t('upload_photo')} {t('analyze').toLowerCase()} {t('disease').toLowerCase()}
-          </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, minWidth: 0, maxWidth: '100%', overflowX: 'clip' }}>
+      {/* ── Header ── */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14, minWidth: 0 }}>
+        <div style={{ minWidth: 0, maxWidth: '100%' }}>
+          <span className="badge-green" style={{ marginBottom: 8 }}>
+            <Sparkles size={12} /> 3D Plant Pathology Lab
+          </span>
+          <h1 className="section-title" style={{ fontSize: accessMode ? 34 : 28 }}>
+            {t('disease')}
+          </h1>
+          <p className="section-subtitle" style={{ fontSize: FS }}>
+            Upload or capture a leaf photo for 3D optical scanning, Grad-CAM localization, and verified treatment advice.
+          </p>
         </div>
+
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          {/* Global page voice */}
-          <VoiceBar getText={() => result ? buildVoiceScript(result) : 'Upload a crop photo to detect disease.'} />
-          {/* Accessibility toggle */}
+          <VoiceBar getText={() => (result ? buildVoiceScript(result) : 'Upload a crop photo to detect disease.')} />
           <motion.button
-            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}
-            onClick={() => setAccessMode(v => !v)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              background: accessMode ? 'rgba(74,222,128,0.15)' : 'rgba(74,222,128,0.06)',
-              border: `1px solid ${accessMode ? 'rgba(74,222,128,0.5)' : 'rgba(74,222,128,0.2)'}`,
-              borderRadius: 20, padding: '6px 14px', fontSize: 12, color: '#4ADE80', cursor: 'pointer',
-            }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => setAccessMode((v) => !v)}
+            className="btn-secondary"
+            style={{ padding: '7px 14px', fontSize: 12, borderRadius: 999 }}
           >
-            👁 {accessMode ? t('normal_mode') : t('farmer_mode')}
+            <Eye size={14} color="#2E6F40" /> {accessMode ? t('normal_mode') : t('farmer_mode')}
           </motion.button>
         </div>
       </div>
@@ -251,399 +280,695 @@ export default function DiseaseDetection() {
       <AnimatePresence>
         {cameraOpen && (
           <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             style={{
-              position: 'fixed', inset: 0, zIndex: 200,
-              background: 'rgba(0,0,0,0.92)',
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16,
+              position: 'fixed',
+              inset: 0,
+              zIndex: 200,
+              background: 'rgba(14, 40, 25, 0.86)',
+              backdropFilter: 'blur(8px)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 16,
+              padding: 16,
             }}
           >
-            <video ref={videoRef} autoPlay playsInline
-              style={{ width: '100%', maxWidth: 520, borderRadius: 16, border: '2px solid rgba(74,222,128,0.3)' }}
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              style={{
+                width: '100%',
+                maxWidth: 540,
+                borderRadius: 20,
+                border: '2px solid rgba(255,255,255,0.35)',
+                boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+              }}
             />
-            <div style={{ display: 'flex', gap: 14 }}>
-              <motion.button whileTap={{ scale: 0.93 }} onClick={capturePhoto}
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+              <motion.button
+                whileTap={{ scale: 0.93 }}
+                onClick={capturePhoto}
                 style={{
-                  background: 'linear-gradient(135deg,#4ADE80,#16a34a)',
-                  border: 'none', borderRadius: 50, width: 64, height: 64,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: 'pointer', boxShadow: '0 0 20px rgba(74,222,128,0.4)',
+                  background: 'linear-gradient(135deg, #7CD45B, #2E6F40)',
+                  border: '2px solid #fff',
+                  borderRadius: '50%',
+                  width: 64,
+                  height: 64,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 0 24px rgba(124,212,91,0.5)',
                 }}
-              ><Camera size={26} color="#052e16"/></motion.button>
-              <motion.button whileTap={{ scale: 0.93 }} onClick={flipCamera}
+              >
+                <Camera size={26} color="#FFFFFF" />
+              </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.93 }}
+                onClick={flipCamera}
                 style={{
-                  background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)',
-                  borderRadius: 50, width: 48, height: 48,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: 'pointer', color: '#4ADE80',
+                  background: 'rgba(255,255,255,0.16)',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  borderRadius: '50%',
+                  width: 48,
+                  height: 48,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  color: '#FFFFFF',
                 }}
-              ><FlipHorizontal size={18}/></motion.button>
-              <motion.button whileTap={{ scale: 0.93 }} onClick={stopCamera}
+              >
+                <FlipHorizontal size={18} />
+              </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.93 }}
+                onClick={stopCamera}
                 style={{
-                  background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.3)',
-                  borderRadius: 50, width: 48, height: 48,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: 'pointer', color: '#F87171',
+                  background: 'rgba(214,69,69,0.2)',
+                  border: '1px solid rgba(214,69,69,0.5)',
+                  borderRadius: '50%',
+                  width: 48,
+                  height: 48,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  color: '#FCA5A5',
                 }}
-              ><X size={18}/></motion.button>
+              >
+                <X size={18} />
+              </motion.button>
             </div>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12 }}>
-              Point camera at crop and tap the green button to capture
+            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13 }}>
+              Center the affected leaf in natural daylight and tap capture
             </p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Upload / Camera zone ── */}
+      {/* ── STAGE 1: UPLOAD & 3D SPECIMEN PREVIEW ── */}
       {!image && !cameraOpen && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          {/* Upload */}
-          <motion.div
-            whileHover={{ borderColor: 'rgba(74,222,128,0.6)' }}
-            onDragOver={e => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={e => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files[0]); }}
-            onClick={() => document.getElementById('disease-upload').click()}
-            style={{
-              height: accessMode ? 220 : 200, borderRadius: 20,
-              border: `2px dashed ${dragging ? '#4ADE80' : 'rgba(74,222,128,0.25)'}`,
-              background: dragging ? 'rgba(74,222,128,0.06)' : 'rgba(74,222,128,0.02)',
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              justifyContent: 'center', gap: 10, cursor: 'pointer', transition: 'all 0.2s',
-            }}
-          >
-            <input type="file" id="disease-upload" accept="image/*" style={{ display: 'none' }} onChange={e => handleFile(e.target.files[0])}/>
-            <CloudUpload size={accessMode ? 52 : 44} color="#4ADE80" style={{ opacity: 0.7 }}/>
-            <div style={{ color: '#e8f5e8', fontSize: accessMode ? 16 : 15, fontWeight: 600 }}>{t('upload_photo')}</div>
-            <div style={{ color: '#A8C5A0', fontSize: 12 }}>JPG, PNG, WebP</div>
-          </motion.div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5" style={{ minWidth: 0 }}>
+          {/* Upload + Camera Actions */}
+          <BotanicalCard3D className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                handleFile(e.dataTransfer.files[0]);
+              }}
+              onClick={() => document.getElementById('disease-upload').click()}
+              style={{
+                minHeight: accessMode ? 228 : 206,
+                borderRadius: 18,
+                border: `2px dashed ${dragging ? '#2E6F40' : 'rgba(46,111,64,0.28)'}`,
+                background: dragging ? 'rgba(46,111,64,0.08)' : 'rgba(243,248,241,0.85)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+                cursor: 'pointer',
+                padding: 20,
+                textAlign: 'center',
+                transition: 'all 0.2s',
+              }}
+            >
+              <input
+                type="file"
+                id="disease-upload"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => handleFile(e.target.files[0])}
+              />
+              <div
+                style={{
+                  width: 58,
+                  height: 58,
+                  borderRadius: 16,
+                  background: 'rgba(46,111,64,0.12)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <CloudUpload size={accessMode ? 30 : 26} color="#1F5132" />
+              </div>
+              <div style={{ color: '#153B24', fontSize: accessMode ? 17 : 15, fontWeight: 800 }}>
+                {t('upload_photo')}
+              </div>
+              <div style={{ color: '#5A755E', fontSize: 12 }}>
+                Drag &amp; drop a leaf photo or browse (JPG, PNG, WebP)
+              </div>
+              <span className="btn-primary" style={{ padding: '9px 20px', fontSize: 13, borderRadius: 999 }}>
+                Choose Leaf Image
+              </span>
+            </div>
 
-          {/* Camera */}
-          <motion.div
-            whileHover={{ borderColor: 'rgba(74,222,128,0.6)' }}
-            onClick={startCamera}
-            style={{
-              height: accessMode ? 220 : 200, borderRadius: 20,
-              border: '2px dashed rgba(74,222,128,0.25)',
-              background: 'rgba(74,222,128,0.02)',
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              justifyContent: 'center', gap: 10, cursor: 'pointer', transition: 'all 0.2s',
-            }}
-          >
-            <Camera size={accessMode ? 52 : 44} color="#4ADE80" style={{ opacity: 0.7 }}/>
-            <div style={{ color: '#e8f5e8', fontSize: accessMode ? 16 : 15, fontWeight: 600 }}>{t('open_camera')}</div>
-            <div style={{ color: '#A8C5A0', fontSize: 12 }}>Take live photo</div>
-          </motion.div>
+            <button
+              onClick={() => startCamera()}
+              className="btn-outline"
+              style={{ width: '100%', padding: '12px', borderRadius: 14 }}
+            >
+              <Camera size={17} /> {t('open_camera')} — Take Live Photo
+            </button>
+          </BotanicalCard3D>
+
+          {/* 3D Interactive Pedestal Stage */}
+          <BotanicalCard3D className="lg:col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: 14, fontWeight: 800, color: '#153B24' }}>3D Optical Specimen Stage</span>
+              <span className="badge-sage">
+                <Activity size={11} /> Ready
+              </span>
+            </div>
+            <DiseaseScanner3D
+              scanning={false}
+              badgeTitle="3D Leaf Model"
+              badgeSub="Upload image to analyze"
+              badgeTone="healthy"
+              height={264}
+            />
+          </BotanicalCard3D>
         </div>
       )}
 
-      {/* ── Image preview + analyze ── */}
+      {/* ── STAGE 2: IMAGE PREVIEW + 3D SCANNER ── */}
       {image && !result && (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <BotanicalCard3D style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ color: '#e8f5e8', fontWeight: 600, fontSize: FS }}>📸 Image Preview</span>
-            <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-              onClick={() => { setImage(null); setResult(null); }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#A8C5A0' }}
-            ><X size={18}/></motion.button>
-          </div>
-          <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', textAlign: 'center', background: 'rgba(10,20,10,0.5)' }}>
-            <img src={image} alt="Crop" style={{ maxHeight: 280, maxWidth: '100%', objectFit: 'contain' }}/>
-            {loading && (
-              <div style={{ position: 'absolute', inset: 0, background: 'rgba(10,20,10,0.8)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
-                <div style={{ width: 28, height: 28, borderRadius: '50%', border: '3px solid rgba(74,222,128,0.2)', borderTop: '3px solid #4ADE80', animation: 'spin 0.8s linear infinite' }}/>
-                <span style={{ color: '#4ADE80', fontWeight: 600 }}>AI Analyzing your crop...</span>
-                <div style={{ display: 'flex', gap: 3 }}>
-                  {Array.from({ length: 14 }).map((_, i) => (
-                    <motion.div key={i}
-                      animate={{ scaleY: [0.3, 1 + (i % 3) * 0.5, 0.3] }}
-                      transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.04 }}
-                      style={{ width: 3, height: 14, background: 'rgba(74,222,128,0.5)', borderRadius: 2, transformOrigin: 'center' }}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-          {!loading && (
-            <motion.button whileTap={{ scale: 0.97 }} onClick={() => analyze()}
+            <span style={{ color: '#153B24', fontWeight: 800, fontSize: FS + 1 }}>
+              🔬 Specimen Ready for 3D Optical Scan
+            </span>
+            <button
+              onClick={() => {
+                setImage(null);
+                setResult(null);
+                setQualityError(null);
+                setServiceError('');
+              }}
+              aria-label="Clear image"
               style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                background: 'linear-gradient(135deg,#166534,#15803d)',
-                border: '1px solid rgba(74,222,128,0.4)', borderRadius: 12,
-                padding: accessMode ? '14px 20px' : '10px 20px',
-                color: '#e8f5e8', fontSize: accessMode ? 16 : 14, fontWeight: 600, cursor: 'pointer',
+                width: 32,
+                height: 32,
+                borderRadius: 10,
+                background: 'rgba(23,62,39,0.08)',
+                border: 'none',
+                cursor: 'pointer',
+                color: '#173E27',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              <ScanLine size={accessMode ? 20 : 16}/> {t('analyze')}
+              <X size={16} />
+            </button>
+          </div>
+
+          <DiseaseScanner3D
+            imageSrc={image}
+            scanning={loading}
+            badgeTitle={loading ? 'Scanning Leaf Tissue' : 'Specimen Loaded'}
+            badgeSub={loading ? 'Evaluating quality & pathology...' : 'Tap Analyze below'}
+            badgeTone="healthy"
+            height={300}
+            showBadge
+          />
+
+          {loading && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+                padding: '10px',
+                borderRadius: 14,
+                background: 'rgba(46, 111, 64, 0.08)',
+                color: '#1F5132',
+                fontWeight: 700,
+                fontSize: 13,
+              }}
+            >
+              <div
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: '50%',
+                  border: '2.5px solid rgba(46,111,64,0.2)',
+                  borderTop: '2.5px solid #2E6F40',
+                  animation: 'spin 0.8s linear infinite',
+                }}
+              />
+              AI Vision &amp; Hierarchical Router analyzing leaf lesions...
+            </div>
+          )}
+
+          {!loading && (
+            <motion.button
+              whileTap={{ scale: 0.98 }}
+              onClick={() => analyze()}
+              className="btn-primary"
+              style={{ width: '100%', padding: accessMode ? '15px 22px' : '13px 20px', fontSize: accessMode ? 16 : 14 }}
+            >
+              <ScanLine size={18} /> {t('analyze')} Specimen
             </motion.button>
           )}
+
           {qualityError && (
-            <div style={{
-              background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.35)',
-              borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8,
-            }}>
-              <div style={{ color: '#F87171', fontWeight: 700, fontSize: 13 }}>
-                ⚠ Image Rejected by Quality Check — {qualityError.message}
+            <div
+              style={{
+                background: 'rgba(214, 69, 69, 0.08)',
+                border: '1px solid rgba(214, 69, 69, 0.28)',
+                borderRadius: 14,
+                padding: '14px 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ color: '#B42D2D', fontWeight: 800, fontSize: 13 }}>
+                ⚠ Image Rejected by Quality Gate — {qualityError.message}
               </div>
               {qualityError.quality?.issues?.length > 0 && (
-                <ul style={{ margin: 0, paddingLeft: 18, color: '#F5ECD7', fontSize: 12, lineHeight: 1.6 }}>
-                  {qualityError.quality.issues.map((iss, idx) => <li key={idx}>{iss}</li>)}
+                <ul style={{ margin: 0, paddingLeft: 18, color: '#3E5946', fontSize: 12, lineHeight: 1.6 }}>
+                  {qualityError.quality.issues.map((iss, idx) => (
+                    <li key={idx}>{iss}</li>
+                  ))}
                 </ul>
               )}
-              <div style={{ color: '#A8C5A0', fontSize: 12 }}>{qualityError.recommendation}</div>
+              <div style={{ color: '#49684B', fontSize: 12 }}>{qualityError.recommendation}</div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
                 <button
-                  onClick={() => { setImage(null); setQualityError(null); }}
-                  style={{ background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.35)', color: '#4ADE80', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                  onClick={() => {
+                    setImage(null);
+                    setQualityError(null);
+                  }}
+                  className="btn-primary"
+                  style={{ padding: '7px 14px', fontSize: 12 }}
                 >
                   Upload Better Photo
                 </button>
                 <button
                   onClick={() => analyze({ skipQuality: true })}
-                  style={{ background: 'rgba(196,163,90,0.12)', border: '1px solid rgba(196,163,90,0.35)', color: '#C4A35A', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                  className="btn-outline"
+                  style={{ padding: '7px 14px', fontSize: 12 }}
                 >
                   Analyze Anyway (Override)
                 </button>
               </div>
             </div>
           )}
-        </div>
+
+          {serviceError && (
+            <div
+              style={{
+                background: 'rgba(217, 140, 31, 0.1)',
+                border: '1px solid rgba(217, 140, 31, 0.35)',
+                borderRadius: 14,
+                padding: '14px 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ color: '#915C10', fontWeight: 800, fontSize: 13 }}>
+                ⚠ Detection Unavailable — {serviceError}
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button onClick={() => analyze()} className="btn-primary" style={{ padding: '7px 14px', fontSize: 12 }}>
+                  Retry Scan
+                </button>
+                <button
+                  onClick={() => {
+                    setImage(null);
+                    setServiceError('');
+                  }}
+                  className="btn-secondary"
+                  style={{ padding: '7px 14px', fontSize: 12 }}
+                >
+                  Choose Another Image
+                </button>
+              </div>
+            </div>
+          )}
+        </BotanicalCard3D>
       )}
 
-      {/* ── RESULT ── */}
+      {/* ── STAGE 3: RESULTS ── */}
       <AnimatePresence>
         {result && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-
-            {/* Auto-voice banner */}
-            <motion.div
-              initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Auto-voice Banner */}
+            <div
+              className="card"
               style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.25)',
-                borderRadius: 12, padding: '10px 16px', marginBottom: 16,
+                padding: '12px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 10,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 16 }}>🔊</span>
-                <span style={{ color: '#4ADE80', fontSize: 13 }}>{t('voice_started')}</span>
+                <span>🔊</span>
+                <span style={{ color: '#1F5132', fontSize: 13, fontWeight: 700 }}>{t('voice_started')}</span>
               </div>
-              <VoiceBar getText={() => voiceText}/>
-            </motion.div>
+              <VoiceBar getText={() => voiceText} />
+            </div>
 
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {/* Disease / Healthy banner */}
-              {(() => {
-                const healthy = isHealthyResult(result);
-                const realAI = Boolean(result.usedRealAI ?? result.isRealAI);
-                const accent = healthy ? '#4ADE80' : '#F87171';
-                const bannerBg = healthy ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)';
-                const bannerBorder = healthy ? 'rgba(74,222,128,0.35)' : 'rgba(248,113,113,0.3)';
-                return (
-                  <div style={{ background: bannerBg, border: `1px solid ${bannerBorder}`, borderRadius: 14, padding: '14px 16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                      <div style={{ color: accent, fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                        {healthy ? '✅ Healthy Crop' : `⚠ ${t('disease_detected')}`}
-                      </div>
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                        {result.model && (
-                          <span className="cnn-badge">🧠 {result.architecture || 'MobileNetV2'}</span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              {/* Left Column: Specimen + Grad-CAM + Top-3 */}
+              <div className="lg:col-span-5" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <BotanicalCard3D>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: '#153B24' }}>
+                      {result.gradcamOverlay ? 'Grad-CAM Attention Heatmap' : 'Scanned Specimen'}
+                    </span>
+                    {result.gradcamOverlay && (
+                      <button
+                        onClick={() => setShowGradcam((v) => !v)}
+                        className="btn-outline"
+                        style={{ padding: '4px 10px', fontSize: 11, borderRadius: 999 }}
+                      >
+                        {showGradcam ? 'Show Original' : 'Show Heatmap'}
+                      </button>
+                    )}
+                  </div>
+                  <DiseaseScanner3D
+                    imageSrc={result.gradcamOverlay && showGradcam ? result.gradcamOverlay : image}
+                    badgeTitle={result.disease}
+                    badgeSub={`${result.confidence}% Confidence`}
+                    badgeTone={healthy ? 'healthy' : 'alert'}
+                    height={250}
+                  />
+                  {result.gradcamOverlay && (
+                    <div style={{ color: '#6C8471', fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                      Highlighted regions indicate pixels influencing the model — explanation aid only.
+                    </div>
+                  )}
+                </BotanicalCard3D>
+
+                {result.top3?.length > 0 && (
+                  <BotanicalCard3D>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: '#49684B', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+                      Top Model Predictions
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {result.top3.map((item, idx) => (
+                        <div key={idx}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                            <span style={{ color: '#153B24', fontWeight: idx === 0 ? 800 : 600 }}>{item.class}</span>
+                            <span style={{ color: '#1F5132', fontWeight: 800 }}>{item.confidence}%</span>
+                          </div>
+                          <div style={{ height: 7, borderRadius: 999, background: 'rgba(23,62,39,0.08)', overflow: 'hidden' }}>
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${Math.min(100, Number(item.confidence) || 0)}%` }}
+                              transition={{ duration: 0.8, delay: idx * 0.08 }}
+                              style={{
+                                height: '100%',
+                                borderRadius: 999,
+                                background: idx === 0 ? 'linear-gradient(90deg, #2E6F40, #5BB662)' : 'rgba(46,111,64,0.45)',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </BotanicalCard3D>
+                )}
+              </div>
+
+              {/* Right Column: Full Diagnostic Breakdown */}
+              <div className="lg:col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <BotanicalCard3D>
+                  {(() => {
+                    const realAI = Boolean(result.usedRealAI ?? result.isRealAI);
+                    const accent = healthy ? '#2E8B4E' : '#D64545';
+                    const bannerBg = healthy ? 'rgba(46,139,78,0.08)' : 'rgba(214,69,69,0.08)';
+                    const bannerBorder = healthy ? 'rgba(46,139,78,0.25)' : 'rgba(214,69,69,0.25)';
+
+                    return (
+                      <div style={{ background: bannerBg, border: `1px solid ${bannerBorder}`, borderRadius: 16, padding: 18 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                          <span style={{ color: accent, fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                            {healthy ? '✅ Healthy Crop' : `⚠ ${t('disease_detected')}`}
+                          </span>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            {result.model && <span className="cnn-badge">🧠 {result.architecture || 'MobileNetV2'}</span>}
+                            <span className={realAI ? 'badge-green' : 'badge-gold'}>
+                              {realAI ? 'Live ML Vision' : 'Simulation Fallback'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+                          <ConfidenceArc score={result.confidence} healthy={healthy} />
+                          <div style={{ flex: 1, minWidth: 190 }}>
+                            <h2 style={{ fontSize: accessMode ? 22 : 20, fontWeight: 800, color: '#153B24', marginBottom: 10 }}>
+                              {result.disease}
+                            </h2>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
+                              <div className="sub-tile" style={{ padding: '8px 10px' }}>
+                                <div style={{ color: '#6C8471', fontSize: 10, fontWeight: 700 }}>{t('severity')}</div>
+                                <div style={{ color: accent, fontWeight: 800, fontSize: 13, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                  {!healthy && <AlertTriangle size={13} />} {result.severity}
+                                </div>
+                              </div>
+                              <div className="sub-tile" style={{ padding: '8px 10px' }}>
+                                <div style={{ color: '#6C8471', fontSize: 10, fontWeight: 700 }}>{t('area_affected')}</div>
+                                <div style={{ color: '#153B24', fontWeight: 800, fontSize: 13 }}>{result.affectedArea}</div>
+                              </div>
+                              {result.predictionStatus && (
+                                <div className="sub-tile" style={{ padding: '8px 10px' }}>
+                                  <div style={{ color: '#6C8471', fontSize: 10, fontWeight: 700 }}>Verification</div>
+                                  <div
+                                    style={{
+                                      fontWeight: 800,
+                                      fontSize: 12,
+                                      color: result.predictionStatus === 'Confirmed' ? '#2E8B4E' : '#B87A14',
+                                    }}
+                                  >
+                                    {result.predictionStatus}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {(result.predictionStatus === 'Needs Verification' ||
+                          result.predictionStatus === 'Uncertain' ||
+                          result.lowConfidence ||
+                          result.confidence < 50) && (
+                          <div
+                            style={{
+                              marginTop: 12,
+                              padding: '9px 12px',
+                              borderRadius: 10,
+                              background: 'rgba(201,154,59,0.14)',
+                              border: '1px solid rgba(201,154,59,0.32)',
+                              color: '#6E4F0E',
+                              fontSize: 12,
+                              lineHeight: 1.5,
+                            }}
+                          >
+                            ⚠ <strong>{result.predictionStatus || 'Needs Verification'}:</strong>{' '}
+                            {result.statusMessage || 'Similar symptoms may occur across other leaf diseases.'}{' '}
+                            {result.recommendation || 'Capture another image in natural daylight or verify with an agronomist.'}
+                          </div>
                         )}
-                        <span style={{
-                          fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 10,
-                          background: realAI ? 'rgba(74,222,128,0.15)' : 'rgba(196,163,90,0.18)',
-                          color: realAI ? '#4ADE80' : '#C4A35A',
-                          border: `1px solid ${realAI ? 'rgba(74,222,128,0.35)' : 'rgba(196,163,90,0.35)'}`,
-                        }}>
-                          {realAI ? 'Live TensorFlow AI' : 'Simulation Fallback'}
-                        </span>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Causes */}
+                  {result.causes?.length > 0 && (
+                    <div style={{ marginTop: 16 }}>
+                      <div style={{ color: '#805A10', fontSize: 12, fontWeight: 800, marginBottom: 6 }}>Likely Causes</div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {result.causes.map((c, i) => (
+                          <span key={i} className="badge-gold">
+                            {c}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                    <div style={{ fontFamily: "'Playfair Display', serif", fontSize: accessMode ? 18 : 16, fontWeight: 700, color: '#e8f5e8', marginBottom: 10 }}>{result.disease}</div>
-                    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-                      <div><div style={{ color: '#A8C5A0', fontSize: 11 }}>{t('confidence')}</div><div style={{ color: '#4ADE80', fontWeight: 700, fontSize: accessMode ? 18 : 16 }}>{result.confidence}%</div></div>
-                      <div><div style={{ color: '#A8C5A0', fontSize: 11 }}>{t('severity')}</div><div style={{ color: accent, fontWeight: 700, fontSize: accessMode ? 16 : 14, display: 'flex', alignItems: 'center', gap: 4 }}>{!healthy && <AlertTriangle size={13}/>}{result.severity}</div></div>
-                      <div><div style={{ color: '#A8C5A0', fontSize: 11 }}>{t('area_affected')}</div><div style={{ color: '#e8f5e8', fontWeight: 600, fontSize: accessMode ? 16 : 14 }}>{result.affectedArea}</div></div>
-                      {result.predictionStatus && (
-                        <div>
-                          <div style={{ color: '#A8C5A0', fontSize: 11 }}>Verification Status</div>
-                          <div style={{
-                            fontWeight: 700, fontSize: 13,
-                            color: result.predictionStatus === 'Confirmed' ? '#4ADE80' : '#FBBF24',
-                          }}>
-                            {result.predictionStatus} {!result.calibrated && realAI ? '(Uncalibrated Score)' : ''}
+                  )}
+
+                  {/* Treatments */}
+                  {result.treatments?.length > 0 && (
+                    <div style={{ marginTop: 16 }}>
+                      <div style={{ color: '#1F5132', fontSize: 13, fontWeight: 800, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Shield size={15} /> {t('treatment')}
+                      </div>
+                      {result.treatments.map((tr, i) => (
+                        <div key={i} className="sub-tile" style={{ padding: '11px 14px', marginBottom: 8 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <span style={{ color: '#153B24', fontSize: accessMode ? 15 : 13, fontWeight: 800 }}>{tr.name}</span>
+                            <span className={tr.type === 'Chemical' ? 'badge-gold' : 'badge-green'}>{tr.type}</span>
                           </div>
+                          <div style={{ color: '#49684B', fontSize: 12, marginTop: 4 }}>
+                            {tr.dosage} · {tr.method}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Symptoms & Differential */}
+                  {(result.visualSymptoms?.length > 0 || result.similarDiseases?.length > 0) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" style={{ marginTop: 14 }}>
+                      {result.visualSymptoms?.length > 0 && (
+                        <div className="sub-tile" style={{ padding: '11px 13px' }}>
+                          <div style={{ color: '#1F5132', fontSize: 11, fontWeight: 800, marginBottom: 6 }}>Observed Symptoms</div>
+                          {result.visualSymptoms.map((s, idx) => (
+                            <div key={idx} style={{ color: '#3E5946', fontSize: 12, lineHeight: 1.55 }}>
+                              • {s}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {result.similarDiseases?.length > 0 && (
+                        <div className="sub-tile" style={{ padding: '11px 13px' }}>
+                          <div style={{ color: '#916913', fontSize: 11, fontWeight: 800, marginBottom: 6 }}>Similar Diseases</div>
+                          {result.similarDiseases.map((d, idx) => (
+                            <div key={idx} style={{ color: '#3E5946', fontSize: 12, lineHeight: 1.55 }}>
+                              • {d}
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
-                    {(result.predictionStatus === 'Needs Verification' || result.predictionStatus === 'Uncertain' || result.lowConfidence || result.confidence < 50) && (
-                      <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: 'rgba(196,163,90,0.14)', border: '1px solid rgba(196,163,90,0.35)', color: '#F5ECD7', fontSize: 12, lineHeight: 1.5 }}>
-                        ⚠ <strong>{result.predictionStatus || 'Needs Verification'}:</strong> {result.statusMessage || 'Similar symptoms may occur across other leaf diseases.'} {result.recommendation || 'Capture another image in natural daylight or verify with an agronomist.'}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+                  )}
 
-              {/* Grad-CAM Visual Explanation */}
-              {result.gradcamOverlay && (
-                <div style={{ background: 'rgba(10,20,10,0.55)', border: '1px solid rgba(74,222,128,0.18)', borderRadius: 12, padding: '12px 14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <span style={{ color: '#4ADE80', fontSize: 12, fontWeight: 700 }}>🔍 Grad-CAM Attention Heatmap (Explanation Aid)</span>
-                    <button
-                      onClick={() => setShowGradcam(v => !v)}
-                      style={{ background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.25)', color: '#4ADE80', borderRadius: 8, padding: '3px 9px', fontSize: 11, cursor: 'pointer' }}
+                  {/* Prevention */}
+                  {result.preventive?.length > 0 && (
+                    <div style={{ marginTop: 16 }}>
+                      <div style={{ color: '#1F5132', fontSize: 13, fontWeight: 800, marginBottom: 8 }}>
+                        {t('prevention')}
+                      </div>
+                      {result.preventive.map((p, i) => (
+                        <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 6 }}>
+                          <CheckCircle size={15} color="#2E8B4E" style={{ marginTop: 2, flexShrink: 0 }} />
+                          <span style={{ color: '#3E5946', fontSize: accessMode ? 15 : 13, lineHeight: 1.6 }}>{p}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Limitations & References */}
+                  {(result.limitations || result.references?.length > 0) && (
+                    <div
+                      style={{
+                        marginTop: 14,
+                        background: 'rgba(23,62,39,0.04)',
+                        border: '1px solid rgba(23,62,39,0.1)',
+                        borderRadius: 12,
+                        padding: '10px 13px',
+                        fontSize: 11,
+                        color: '#5A755E',
+                        lineHeight: 1.6,
+                      }}
                     >
-                      {showGradcam ? 'Show Original' : 'Show Heatmap'}
-                    </button>
-                  </div>
-                  <div style={{ textAlign: 'center' }}>
-                    <img src={showGradcam ? result.gradcamOverlay : image} alt="Model attention map" style={{ maxHeight: 220, borderRadius: 10, objectFit: 'contain' }} />
-                  </div>
-                  <div style={{ color: '#6B8A65', fontSize: 11, marginTop: 6 }}>
-                    Highlighted regions show pixels influencing the classifier — Grad-CAM is an explanation aid, not proof of correctness.
-                  </div>
-                </div>
-              )}
-
-              {/* Top-3 Predictions */}
-              {result.top3?.length > 0 && (
-                <div style={{ background: 'rgba(10,20,10,0.55)', border: '1px solid rgba(74,222,128,0.14)', borderRadius: 12, padding: '12px 14px' }}>
-                  <div style={{ color: '#A8C5A0', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
-                    Top Model Predictions
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {result.top3.map((item, idx) => (
-                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
-                        <span style={{ color: idx === 0 ? '#e8f5e8' : '#A8C5A0', fontWeight: idx === 0 ? 600 : 400 }}>{item.class}</span>
-                        <span style={{ color: '#4ADE80', fontWeight: 700 }}>{item.confidence}%</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Causes */}
-              {result.causes?.length > 0 && (
-                <div>
-                  <div style={{ color: '#C4A35A', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Likely Causes</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {result.causes.map((c, i) => (
-                      <span key={i} style={{ fontSize: 12, color: '#e8f5e8', background: 'rgba(196,163,90,0.1)', border: '1px solid rgba(196,163,90,0.25)', borderRadius: 12, padding: '4px 10px' }}>
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Treatments */}
-              {result.treatments?.length > 0 && (
-                <div>
-                  <div style={{ color: '#4ADE80', fontSize: 13, fontWeight: 700, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Shield size={14}/> {t('treatment')}
-                  </div>
-                  {result.treatments.map((tr, i) => (
-                    <div key={i} style={{ background: 'rgba(10,20,10,0.6)', border: '1px solid rgba(74,222,128,0.1)', borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <span style={{ color: '#e8f5e8', fontSize: accessMode ? 15 : 13, fontWeight: 600 }}>{tr.name}</span>
-                        <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 8, background: tr.type === 'Chemical' ? 'rgba(205,133,63,0.2)' : 'rgba(74,222,128,0.15)', color: tr.type === 'Chemical' ? '#CD853F' : '#4ADE80' }}>{tr.type}</span>
-                      </div>
-                      <div style={{ color: '#A8C5A0', fontSize: 12, marginTop: 4 }}>{tr.dosage} · {tr.method}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Visual Symptoms & Similar Diseases */}
-              {(result.visualSymptoms?.length > 0 || result.similarDiseases?.length > 0) && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
-                  {result.visualSymptoms?.length > 0 && (
-                    <div style={{ background: 'rgba(10,20,10,0.5)', border: '1px solid rgba(74,222,128,0.12)', borderRadius: 10, padding: '10px 12px' }}>
-                      <div style={{ color: '#4ADE80', fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Observed Symptoms</div>
-                      {result.visualSymptoms.map((s, idx) => (
-                        <div key={idx} style={{ color: '#A8C5A0', fontSize: 12, lineHeight: 1.5 }}>• {s}</div>
-                      ))}
+                      {result.limitations && (
+                        <div>
+                          <strong>Limitations:</strong> {result.limitations}
+                        </div>
+                      )}
+                      {result.references?.length > 0 && (
+                        <div>
+                          <strong>References:</strong> {result.references.join(' · ')}
+                        </div>
+                      )}
+                      {result.freshness?.collectedAt && (
+                        <div>
+                          <strong>Analyzed:</strong> {new Date(result.freshness.collectedAt).toLocaleString('en-IN')}
+                        </div>
+                      )}
                     </div>
                   )}
-                  {result.similarDiseases?.length > 0 && (
-                    <div style={{ background: 'rgba(10,20,10,0.5)', border: '1px solid rgba(196,163,90,0.16)', borderRadius: 10, padding: '10px 12px' }}>
-                      <div style={{ color: '#C4A35A', fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Differential / Similar Diseases</div>
-                      {result.similarDiseases.map((d, idx) => (
-                        <div key={idx} style={{ color: '#A8C5A0', fontSize: 12, lineHeight: 1.5 }}>• {d}</div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
 
-              {/* Prevention */}
-              {result.preventive?.map((p, i) => (
-                <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                  <CheckCircle size={14} color="#4ADE80" style={{ marginTop: 2, flexShrink: 0 }}/>
-                  <span style={{ color: '#A8C5A0', fontSize: accessMode ? 15 : 13, lineHeight: 1.6 }}>{p}</span>
-                </div>
-              ))}
+                  <AIPanel explainText={buildExplainText(result)} nextSteps={buildNextSteps(result)} />
 
-              {/* Limitations & References */}
-              {(result.limitations || result.references?.length > 0) && (
-                <div style={{ background: 'rgba(10,20,10,0.45)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '10px 12px', fontSize: 11, color: '#6B8A65', lineHeight: 1.6 }}>
-                  {result.limitations && <div><strong>Limitations:</strong> {result.limitations}</div>}
-                  {result.references?.length > 0 && <div><strong>References:</strong> {result.references.join(' · ')}</div>}
-                  {result.freshness?.collectedAt && (
-                    <div><strong>Analyzed:</strong> {new Date(result.freshness.collectedAt).toLocaleString('en-IN')}</div>
-                  )}
-                </div>
-              )}
-
-              {/* ── AI Panel ── */}
-              <AIPanel
-                explainText={buildExplainText(result)}
-                nextSteps={buildNextSteps(result)}
-              />
-
-              <motion.button whileTap={{ scale: 0.97 }}
-                onClick={() => { setImage(null); setResult(null); setAutoSpoke(false); window.speechSynthesis.cancel(); }}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                  background: 'rgba(74,222,128,0.07)', border: '1px solid rgba(74,222,128,0.25)',
-                  borderRadius: 12, padding: '10px 20px',
-                  color: '#4ADE80', fontSize: FS, fontWeight: 600, cursor: 'pointer', marginTop: 4,
-                }}
-              >
-                📷 {t('analyze_another')}
-              </motion.button>
+                  <button
+                    onClick={() => {
+                      setImage(null);
+                      setResult(null);
+                      window.speechSynthesis?.cancel();
+                    }}
+                    className="btn-outline"
+                    style={{ width: '100%', marginTop: 16 }}
+                  >
+                    📷 {t('analyze_another')}
+                  </button>
+                </BotanicalCard3D>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Sample cards ── */}
+      {/* ── SAMPLE REFERENCE GALLERY ── */}
       {!image && (
         <div>
-          <div style={{ color: '#A8C5A0', fontSize: 13, marginBottom: 14 }}>Sample detection results:</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px,1fr))', gap: 14 }}>
+          <div style={{ color: '#49684B', fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
+            Sample Pathology Reference Library:
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {sampleResults.map((r, i) => (
-              <motion.div key={i} whileHover={{ scale: 1.02, y: -4 }} className="card card-hover">
-                <div style={{ height: 70, background: 'rgba(74,222,128,0.04)', borderRadius: 10, marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Bug size={32} color={r.color} style={{ opacity: 0.5 }}/>
+              <BotanicalCard3D key={i} style={{ padding: 18 }}>
+                <div
+                  style={{
+                    height: 64,
+                    background: 'rgba(46,111,64,0.07)',
+                    borderRadius: 12,
+                    marginBottom: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Bug size={28} color={r.color} />
                 </div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 700, color: r.color, marginBottom: 4 }}>{r.disease}</div>
-                <div style={{ color: '#A8C5A0', fontSize: 12, marginBottom: 8 }}>Crop: {r.crop}</div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: '#153B24', marginBottom: 3 }}>{r.disease}</div>
+                <div style={{ color: '#5A755E', fontSize: 12, marginBottom: 10 }}>Crop: {r.crop}</div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ height: 4, width: 70, background: 'rgba(255,255,255,0.08)', borderRadius: 2 }}>
-                    <div style={{ height: '100%', background: r.color, borderRadius: 2, width: r.confidence }}/>
+                  <div style={{ height: 6, width: 90, background: 'rgba(23,62,39,0.08)', borderRadius: 999, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', background: r.color, borderRadius: 999, width: r.confidence }} />
                   </div>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: r.color, background: `${r.color}18`, border: `1px solid ${r.color}40`, borderRadius: 20, padding: '2px 8px' }}>{r.severity}</span>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: r.color,
+                      background: `${r.color}18`,
+                      border: `1px solid ${r.color}38`,
+                      borderRadius: 999,
+                      padding: '2px 9px',
+                    }}
+                  >
+                    {r.severity}
+                  </span>
                 </div>
-              </motion.div>
+              </BotanicalCard3D>
             ))}
           </div>
         </div>
       )}
-
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }

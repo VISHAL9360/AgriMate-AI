@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 try:
@@ -69,6 +70,29 @@ def _stable_image_id(rel_path_str: str) -> str:
     return f"img_{digest}"
 
 
+_CHILLI_AUG_PREFIX_RE = re.compile(r"^(?:fliph?-|flipv?-|rotate\d+-)", re.IGNORECASE)
+_AUG_SUFFIX_RE = re.compile(
+    r"(?:_(?:rotated|flipped|zoomed|blurred|brightened|bright|cropped|gamma|grayscale|inverted|noisy|scaled|sharpened|sheared|shifted)_\d+)+$",
+    re.IGNORECASE,
+)
+_TOMATO_VILLAGE_PATCH_RE = re.compile(r"^(IMG\d+)_\d+$", re.IGNORECASE)
+
+
+def _infer_augmentation_session_id(img_path: Path) -> Optional[str]:
+    """Group pre-augmented suffix variants or same-photo crops so they never leak across splits."""
+    low_parts = {part.lower() for part in img_path.parts}
+    stem = img_path.stem
+    if "chilli_diseases" in low_parts:
+        base = _AUG_SUFFIX_RE.sub("", stem).strip()
+        if base and base != stem:
+            return f"chilli_base:{base.lower()}"
+    if "tomato_village" in low_parts:
+        m = _TOMATO_VILLAGE_PATCH_RE.match(stem)
+        if m:
+            return f"tomato_village_photo:{m.group(1)}"
+    return None
+
+
 def _resolve_condition(
     raw_folder_label: str,
     sidecar: Dict[str, Any],
@@ -80,14 +104,15 @@ def _resolve_condition(
 ) -> Dict[str, Any]:
     """Translate raw folder or sidecar label ONLY via explicit mappings; never blind-trust folder names."""
     explicit_cond_id = (sidecar.get("condition_id") or "").strip().lower()
+    label_mappings_lower = {str(k).lower(): v for k, v in label_mappings.items()}
     mapped = None
     for prefix in scope_prefixes or []:
         scoped = f"{prefix}/{raw_folder_label}"
-        mapped = label_mappings.get(scoped) or label_mappings.get(scoped.lower())
+        mapped = label_mappings.get(scoped) or label_mappings_lower.get(scoped.lower())
         if mapped is not None:
             break
     if mapped is None:
-        mapped = label_mappings.get(raw_folder_label) or label_mappings.get(raw_folder_label.lower())
+        mapped = label_mappings.get(raw_folder_label) or label_mappings_lower.get(raw_folder_label.lower())
 
     cond_entry: Optional[Dict[str, Any]] = None
     if explicit_cond_id and explicit_cond_id in cond_by_id:
@@ -216,9 +241,16 @@ def scan_and_map_images(
         for cur_root, dirs, fnames in os.walk(root_dir):
             dirs[:] = sorted(d for d in dirs if d.lower() not in NON_CLASSIFICATION_DIRS)
             cur_p = Path(cur_root)
-            is_citrus_dataset = "citrus_leaf" in {part.lower() for part in cur_p.parts}
+            low_parts = {part.lower() for part in cur_p.parts}
+            is_citrus_dataset = "citrus_leaf" in low_parts
+            is_chilli_dataset = "chilli_diseases" in low_parts
             for fname in sorted(fnames):
-                if is_citrus_dataset and fname.lower().startswith(SYNTHETIC_AUG_FILENAME_PREFIXES):
+                low_name = fname.lower()
+                if is_citrus_dataset and low_name.startswith(SYNTHETIC_AUG_FILENAME_PREFIXES):
+                    continue
+                if is_chilli_dataset and (
+                    low_name.startswith(SYNTHETIC_AUG_FILENAME_PREFIXES) or _CHILLI_AUG_PREFIX_RE.match(low_name)
+                ):
                     continue
                 p = cur_p / fname
                 if p.suffix.lower() in exts or p.suffix.lower() in {".txt", ".corrupt", ".bin"}:
@@ -290,7 +322,7 @@ def scan_and_map_images(
                 dataset_version=dataset_version,
                 plant_id=sidecar.get("plant_id"),
                 farm_id=sidecar.get("farm_id"),
-                session_id=sidecar.get("session_id"),
+                session_id=sidecar.get("session_id") or _infer_augmentation_session_id(img_path),
                 sha256=q["sha256"],
                 dhash=q["dhash"],
                 width=q["width"],

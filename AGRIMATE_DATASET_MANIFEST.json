@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0.0",
   "dataset_version": "1.0.0",
-  "generated_at_utc": "2026-12-02T16:04:43.979101+00:00",
-  "git_commit": "1cefac6d",
+  "generated_at_utc": "2026-12-03T16:33:45.057272+00:00",
+  "git_commit": "d127a04",
   "runtime_capabilities": {
-    "python_version": "3.13.3",
+    "python_version": "3.13.7",
     "os": "Windows 11",
     "disk": {
       "path_checked": "D:\\AGRIMATE_DATA",
-      "free_gb": 17.57,
-      "total_gb": 89.01,
+      "free_gb": 141.34,
+      "total_gb": 200.0,
       "required_min_free_gb": 2.0,
       "ok": true,
       "reason": null
@@ -26,30 +26,30 @@
       "sklearn": true,
       "yaml": true,
       "requests": true,
-      "torch": true,
+      "torch": false,
       "tensorflow": false,
       "albumentations": false,
       "imagehash": false
     }
   },
   "counts": {
-    "total_images": 67070,
+    "total_images": 85006,
     "verified_expert_images": 0,
     "indian_field_images": 0,
-    "usable_images": 64725,
-    "excluded_unusable_images": 2345,
+    "usable_images": 84211,
+    "excluded_unusable_images": 795,
     "splits": {
-      "train": 45307,
-      "validation": 9709,
-      "test": 9709,
+      "train": 58947,
+      "validation": 12632,
+      "test": 12632,
       "external_test": 0
     }
   },
   "quality_summary": {
-    "acceptable": 61052,
-    "needs_review": 3673,
-    "unusable": 2345,
-    "duplicate_pairs": 17643
+    "acceptable": 81023,
+    "needs_review": 3188,
+    "unusable": 795,
+    "duplicate_pairs": 24118
   },
   "leakage_check": {
     "passed": true,
@@ -69,10 +69,10 @@
     "D:\\AGRIMATE_DATA\\metadata\\disease_registry.json": "0c15c93f588258f012c6c96ab221b8bbc39bbb9fc3b19143c820d3021073b745",
     "D:\\AGRIMATE_DATA\\metadata\\pest_registry.json": "990182094f5962e66b3c136900ebfd6ac4a80705f7332556fc156d5b89a3d543",
     "D:\\AGRIMATE_DATA\\metadata\\deficiency_registry.json": "3c6ae83d37b97958f45d733ed893d0cbdd14452c8b058e5a104a4228eca9c962",
-    "D:\\AGRIMATE_DATA\\metadata\\images_metadata.jsonl": "4ae09eaff2eeded8e121a95ccc3ded764d7507bda80fec85e8dff1776b0e6ee2",
-    "D:\\AGRIMATE_DATA\\splits\\train.csv": "9a8bf3f899198940e2c752b2ac51d7ad07105b4e99d975e7b2e94810473771ca",
-    "D:\\AGRIMATE_DATA\\splits\\validation.csv": "7c01193f5d105e455da104e9e31c56427f84b367f2f5b345476a0a5f14aa2abb",
-    "D:\\AGRIMATE_DATA\\splits\\test.csv": "c0a219d353c7af9a0aaee921e2e6588382aa1e02c790d0b34bf86edcafc965d2",
+    "D:\\AGRIMATE_DATA\\metadata\\images_metadata.jsonl": "a9636b0784cf6738e69720684704db025aefc2ca8797af858c972a2ec30bb07c",
+    "D:\\AGRIMATE_DATA\\splits\\train.csv": "b6cf57f3121e21749da15943870705ff1bf6ce51d90c82412baaa43b9b723e09",
+    "D:\\AGRIMATE_DATA\\splits\\validation.csv": "da8bb74caf657d4da45c4229c2bd783d90e95bf9fc38d00854beb001db8a5797",
+    "D:\\AGRIMATE_DATA\\splits\\test.csv": "ed3164ef697ff0ad2e1983589c9022a6798437fdedbc184af0f61fdc4094f6af",
     "D:\\AGRIMATE_DATA\\splits\\external_test.csv": "797b9ef934a0a8e680580ab39cfdd1f4bb378b8908619472c21ec61b8e85bfa2"
   }
 }

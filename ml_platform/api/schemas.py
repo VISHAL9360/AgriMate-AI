@@ -54,3 +54,40 @@ class SeasonalRiskRequest(BaseModel):
     disease: Optional[str] = Field(default=None, max_length=120)
     weather_source: str = Field(default="unspecified", max_length=80)
     weather_observed_at: Optional[str] = Field(default=None, max_length=64)
+
+
+class CropRecommendRequest(BaseModel):
+    nitrogen: float = Field(ge=0.0, le=500.0)
+    phosphorus: float = Field(ge=0.0, le=500.0)
+    potassium: float = Field(ge=0.0, le=500.0)
+    temperature: float = Field(ge=-15.0, le=60.0)
+    humidity: float = Field(ge=0.0, le=100.0)
+    ph: float = Field(ge=0.0, le=14.0)
+    rainfall: float = Field(ge=0.0, le=5000.0)
+    soil_type: Optional[str] = Field(default=None, max_length=60)
+    season: Optional[str] = Field(default=None, max_length=40)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
+class FertilizerRecommendRequest(BaseModel):
+    temperature: float = Field(ge=-15.0, le=60.0)
+    humidity: float = Field(ge=0.0, le=100.0)
+    moisture: float = Field(ge=0.0, le=100.0)
+    soil_type: str = Field(min_length=1, max_length=60)
+    crop_type: str = Field(min_length=1, max_length=60)
+    nitrogen: float = Field(ge=0.0, le=500.0)
+    potassium: float = Field(ge=0.0, le=500.0)
+    phosphorus: float = Field(ge=0.0, le=500.0)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
+class YieldPredictRequest(BaseModel):
+    crop: str = Field(min_length=1, max_length=80)
+    season: str = Field(default="Kharif", min_length=1, max_length=60)
+    state: str = Field(default="Tamil Nadu", min_length=1, max_length=80)
+    crop_year: int = Field(default=2024, ge=1960, le=2050)
+    area: float = Field(default=1.0, gt=0.0, le=10_000_000.0)
+    production: Optional[float] = Field(default=None, ge=0.0, le=100_000_000.0)
+    annual_rainfall: Optional[float] = Field(default=None, ge=0.0, le=10000.0)
+    fertilizer: Optional[float] = Field(default=None, ge=0.0, le=100_000_000.0)
+    pesticide: Optional[float] = Field(default=None, ge=0.0, le=100_000_000.0)

@@ -84,9 +84,15 @@ class HierarchicalModelRouter:
             for d in sorted(disease_root.iterdir()):
                 if d.is_dir() and (d / "model.pt").exists():
                     crops.append(d.name)
+        soil_dir = self.models_root / "soil_classifier"
+        pest_dir = self.models_root / "pest_classifier"
+        tab_dir = self.models_root / "tabular"
         return {
             "crop_classifier_loaded": (crop_dir / "model.pt").exists(),
             "crop_specific_models": crops,
+            "soil_classifier_loaded": (soil_dir / "model.pt").exists(),
+            "pest_classifier_loaded": (pest_dir / "model.pt").exists(),
+            "tabular_models": sorted(p.stem for p in tab_dir.glob("*.joblib")) if tab_dir.exists() else [],
         }
 
     @torch.no_grad()
@@ -164,6 +170,7 @@ class HierarchicalModelRouter:
                     "crop_confidence": crop_stage["confidence"],
                     "predicted_condition": "unknown_or_unsupported",
                     "confidence": crop_stage["confidence"],
+                    "ood_rejected": True,
                     "expert_review_required": True,
                     "message": "Uploaded plant does not match any supported AgriMate crop reliably.",
                     "latency_ms": round((time.perf_counter() - t0) * 1000, 2),

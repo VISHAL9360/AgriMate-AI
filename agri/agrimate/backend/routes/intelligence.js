@@ -8,6 +8,8 @@ import RecommendationRecord from '../models/RecommendationRecord.js';
 import PredictionTrace from '../models/PredictionTrace.js';
 import User from '../models/User.js';
 import { runUnifiedIntelligence } from '../utils/intelligenceEngine.js';
+import { callSeasonalRiskService, callYieldPredictService } from '../utils/diseaseMl.js';
+import { fetchLiveWeather } from '../utils/weatherService.js';
 import { getActiveRegistryMetadata, getRecentTraces } from '../utils/modelRegistry.js';
 import { getProviderHealthSnapshot } from '../utils/dataIngestion.js';
 import { recordAudit } from '../utils/audit.js';
@@ -209,6 +211,109 @@ router.get('/health/providers', requireAuth, (_req, res) => {
     providers: getProviderHealthSnapshot(),
     recentIncidents: getRecentIncidents(10),
     checkedAt: new Date().toISOString(),
+  });
+});
+
+/* ─── POST /api/intelligence/seasonal-risk ───────────── */
+router.post('/seasonal-risk', requireAuth, async (req, res) => {
+  const { crop = 'Rice', state = 'Tamil Nadu', district, month, season, growthStage, temperature, humidity, rainfall, disease } = req.body || {};
+  let effTemp = temperature !== undefined && temperature !== '' ? Number(temperature) : null;
+  let effHum = humidity !== undefined && humidity !== '' ? Number(humidity) : null;
+  let effRain = rainfall !== undefined && rainfall !== '' ? Number(rainfall) : null;
+  let weatherSource = req.body?.weatherSource || 'custom-input';
+  let weatherObservedAt = req.body?.weatherObservedAt || null;
+
+  if (effTemp === null || effHum === null || effRain === null) {
+    const weather = await fetchLiveWeather({ state, district });
+    if (!weather.unavailable && weather.current) {
+      if (effTemp === null) effTemp = weather.current.temp;
+      if (effHum === null) effHum = weather.current.humidity;
+      if (effRain === null) effRain = weather.forecast7?.[0]?.precipitation ?? weather.current.precipitation ?? 0;
+      weatherSource = weather.provider;
+      weatherObservedAt = weather.observedAt || new Date().toISOString();
+    } else {
+      weatherSource = 'no-live-weather';
+    }
+  }
+
+  const mlRes = await callSeasonalRiskService({
+    crop,
+    state,
+    district,
+    month: month !== undefined ? Number(month) : undefined,
+    season,
+    growth_stage: growthStage,
+    temperature: effTemp,
+    humidity: effHum,
+    rainfall: effRain,
+    disease,
+    weather_source: weatherSource,
+    weather_observed_at: weatherObservedAt,
+  });
+
+  if (!mlRes.ok) {
+    return res.status(mlRes.status || 503).json({
+      error: mlRes.error || 'Seasonal risk service is unavailable.',
+      usedRealAI: false,
+      isRealAI: false,
+    });
+  }
+
+  await recordAudit(req, {
+    action: 'intelligence.seasonal_risk',
+    resource: 'SeasonalRisk',
+    meta: { crop, state, riskCategory: mlRes.data.risk_category },
+  });
+
+  res.json({
+    ...mlRes.data,
+    usedRealAI: false,
+    isRealAI: false,
+    predictionMode: mlRes.data.prediction_mode || 'rule_based_environmental_suitability',
+  });
+});
+
+/* ─── POST /api/intelligence/yield-risk ──────────────── */
+router.post('/yield-risk', requireAuth, async (req, res) => {
+  const { crop, season = 'Kharif', state = 'Tamil Nadu', cropYear, crop_year, area = 1.0, production, annualRainfall, annual_rainfall, fertilizer, pesticide } = req.body || {};
+  if (!crop) {
+    return res.status(400).json({ error: 'crop is required' });
+  }
+
+  const payload = {
+    crop: String(crop),
+    season: String(season),
+    state: String(state),
+    crop_year: Number(cropYear ?? crop_year ?? new Date().getFullYear()),
+    area: Number(area),
+  };
+  if (production !== undefined && production !== null && production !== '') payload.production = Number(production);
+  if (annualRainfall !== undefined || annual_rainfall !== undefined) {
+    const rVal = annualRainfall ?? annual_rainfall;
+    if (rVal !== null && rVal !== '') payload.annual_rainfall = Number(rVal);
+  }
+  if (fertilizer !== undefined && fertilizer !== null && fertilizer !== '') payload.fertilizer = Number(fertilizer);
+  if (pesticide !== undefined && pesticide !== null && pesticide !== '') payload.pesticide = Number(pesticide);
+
+  const mlRes = await callYieldPredictService(payload);
+  if (!mlRes.ok) {
+    return res.status(mlRes.status || 503).json({
+      error: mlRes.error || 'Yield risk ML service is unavailable.',
+      usedRealAI: false,
+      isRealAI: false,
+    });
+  }
+
+  await recordAudit(req, {
+    action: 'intelligence.yield_risk',
+    resource: 'YieldRisk',
+    meta: { crop: payload.crop, state: payload.state, predictedYield: mlRes.data.predicted_yield, usedRealAI: true },
+  });
+
+  res.json({
+    ...mlRes.data,
+    usedRealAI: true,
+    isRealAI: true,
   });
 });
 

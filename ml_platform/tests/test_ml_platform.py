@@ -579,3 +579,139 @@ def test_real_doc1_priority_crops_audit_is_strictly_honest():
     for crop_info in prio["stage_1_priority"].values():
         assert crop_info["images_in_splits"] == 0
         assert crop_info["trainable_now"] is False
+
+
+def test_soil_tabular_endpoints_and_targeted_hierarchical_cli(tmp_path: Path):
+    import csv
+    from ml_platform.run_training import run_targeted_hierarchical_training
+    from ml_platform.train_tabular_models import run_all_tabular_trainers
+
+    # 1. Empty models root -> soil & tabular endpoints fail closed with 503
+    empty_app = create_app(models_root_override=tmp_path / "empty_m", environment_override="development")
+    e_client = TestClient(empty_app)
+    rng = np.random.default_rng(11)
+    soil_arr = np.clip(rng.integers(0, 95, size=(160, 160, 3)) + np.array([110, 70, 40]), 0, 255).astype(np.uint8)
+    soil_bytes = _img_bytes(Image.fromarray(soil_arr, mode="RGB"))
+    assert e_client.post("/predict/soil", files={"image": ("soil.jpg", soil_bytes, "image/jpeg")}).status_code == 503
+    assert e_client.post(
+        "/predict/crop-recommend",
+        json={"nitrogen": 80, "phosphorus": 40, "potassium": 40, "temperature": 25, "humidity": 80, "ph": 6.5, "rainfall": 200},
+    ).status_code == 503
+    assert e_client.post(
+        "/predict/fertilizer",
+        json={"temperature": 28, "humidity": 65, "moisture": 40, "soil_type": "Loamy", "crop_type": "Paddy", "nitrogen": 30, "potassium": 20, "phosphorus": 15},
+    ).status_code == 503
+    assert e_client.post(
+        "/predict/yield",
+        json={"crop": "Rice", "season": "Kharif", "state": "Tamil Nadu", "area": 100.0},
+    ).status_code == 503
+
+    # 2. Targeted hierarchical training + atomic promotion
+    splits = _create_synthetic_splits(tmp_path)
+    models_root = tmp_path / "models_targeted"
+    cfg = {
+        "project": {"seed": 42, "version": "1.0.0"},
+        "preprocessing": {"image_size": 96},
+        "training": {"device": "cpu", "head_epochs": 1, "finetune_epochs": 1, "batch_size": 8, "pretrained_default": False},
+        "models": {"min_samples_per_class_to_train": 2, "min_total_samples_per_crop_to_train": 4},
+        "calibration_ood": {"strong_confidence_threshold": 0.70, "low_confidence_threshold": 0.40, "min_top2_margin": 0.05},
+    }
+    hier = run_targeted_hierarchical_training(
+        split_records=splits,
+        models_root=models_root,
+        experiments_dir=models_root / "experiments",
+        cfg=cfg,
+        crop_backbone="tiny_cnn",
+        disease_backbone="tiny_cnn",
+        target_crops=["Rice / Paddy"],
+        promote=True,
+    )
+    assert hier["promotions"]["crop_classifier"]["promoted"] is True
+    assert hier["promotions"]["disease_rice_paddy"]["promoted"] is True
+    assert "Tomato" not in hier["disease_classifiers"]
+
+    # 3. Synthetic Soil CNN bundle -> 200 on bare soil, OOD fallback on bright green foliage, 422 on blur
+    soil_dir = models_root / "soil_classifier"
+    soil_splits = {"train": [], "validation": [], "test": [], "external_test": []}
+    for sp_name, n_per in (("train", 6), ("validation", 3), ("test", 3)):
+        for cond, tint in (("Alluvial soil", [120, 95, 70]), ("Black Soil", [45, 40, 38])):
+            for i in range(n_per):
+                fp = tmp_path / "soil_imgs" / sp_name / cond.replace(" ", "_") / f"s_{i}.jpg"
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                arr = np.clip(rng.integers(0, 90, size=(128, 128, 3)) + np.array(tint), 0, 255).astype(np.uint8)
+                Image.fromarray(arr, mode="RGB").save(fp, format="JPEG")
+                soil_splits[sp_name].append({"image_id": f"{sp_name}_{cond}_{i}", "file_path": str(fp), "resolved_path": str(fp), "crop": "Soil", "condition": cond})
+    train_and_evaluate_classifier(
+        experiment_name="soil_test",
+        model_version="soil-v1",
+        split_records=soil_splits,
+        class_names=["Alluvial soil", "Black Soil"],
+        label_fn=lambda r, m: m[r["condition"]],
+        output_dir=soil_dir,
+        backbone_name="tiny_cnn",
+        config=cfg,
+        supported_crops=["Soil"],
+    )
+
+    # 4. Synthetic Tabular models -> 200 on /predict/crop-recommend & /predict/fertilizer
+    tab_root = tmp_path / "tab"
+    (tab_root / "crop_soil_npk").mkdir(parents=True, exist_ok=True)
+    (tab_root / "fertilizer").mkdir(parents=True, exist_ok=True)
+    (tab_root / "weather_yield_risk").mkdir(parents=True, exist_ok=True)
+    with open(tab_root / "crop_soil_npk" / "Crop_recommendation.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["N", "P", "K", "temperature", "humidity", "ph", "rainfall", "label"])
+        for i in range(30):
+            lbl = "rice" if i % 2 == 0 else "maize"
+            w.writerow([90 if lbl == "rice" else 60, 42, 43, 25.0, 82.0 if lbl == "rice" else 60.0, 6.5, 220.0 if lbl == "rice" else 80.0, lbl])
+    with open(tab_root / "fertilizer" / "fert.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Temparature", "Humidity", "Moisture", "Soil Type", "Crop Type", "Nitrogen", "Potassium", "Phosphorous", "Fertilizer Name"])
+        for i in range(30):
+            fert = "Urea" if i % 2 == 0 else "DAP"
+            w.writerow([28, 70, 45, "Loamy", "Paddy", 40 if fert == "Urea" else 15, 20, 35 if fert == "DAP" else 10, fert])
+    with open(tab_root / "weather_yield_risk" / "crop_yield.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Crop", "Crop_Year", "Season", "State", "Area", "Production", "Annual_Rainfall", "Fertilizer", "Pesticide", "Yield"])
+        for i in range(40):
+            area = 100.0 + i * 10.0
+            prod = area * (2.5 if i % 2 == 0 else 0.9)
+            w.writerow(["Rice", 2020 + (i % 4), "Kharif", "Tamil Nadu", area, prod, 1100.0 + i, 5000.0, 120.0, prod / area])
+    run_all_tabular_trainers(tab_root, models_root)
+
+    live_app = create_app(models_root_override=models_root, environment_override="development")
+    l_client = TestClient(live_app)
+    res_soil = l_client.post("/predict/soil", files={"image": ("soil.jpg", soil_bytes, "image/jpeg")})
+    assert res_soil.status_code == 200
+    assert res_soil.json()["crop"] == "Soil"
+
+    leaf_bytes = _img_bytes(_make_leaf_image(seed=2, size=192, healthy=True))
+    res_soil_leaf = l_client.post("/predict/soil", files={"image": ("leaf.jpg", leaf_bytes, "image/jpeg")})
+    assert res_soil_leaf.status_code == 200
+    assert res_soil_leaf.json()["predicted_condition"] == "unknown_or_non_soil"
+
+    blur_bytes = _img_bytes(_make_leaf_image(seed=4, blur=True))
+    assert l_client.post("/predict/soil", files={"image": ("blur.jpg", blur_bytes, "image/jpeg")}).status_code == 422
+
+    res_cr = l_client.post(
+        "/predict/crop-recommend",
+        json={"nitrogen": 90, "phosphorus": 42, "potassium": 43, "temperature": 25, "humidity": 82, "ph": 6.5, "rainfall": 220},
+    )
+    assert res_cr.status_code == 200
+    assert res_cr.json()["recommended_crop"] in {"rice", "maize"}
+
+    res_ft = l_client.post(
+        "/predict/fertilizer",
+        json={"temperature": 28, "humidity": 70, "moisture": 45, "soil_type": "Loamy", "crop_type": "Paddy", "nitrogen": 40, "potassium": 20, "phosphorus": 10},
+    )
+    assert res_ft.status_code == 200
+    assert res_ft.json()["recommended_fertilizer"] in {"Urea", "DAP"}
+
+    res_yd = l_client.post(
+        "/predict/yield",
+        json={"crop": "Rice", "season": "Kharif", "state": "Tamil Nadu", "area": 100.0, "production": 250.0, "annual_rainfall": 1100.0},
+    )
+    assert res_yd.status_code == 200
+    assert res_yd.json()["predicted_yield"] > 0.0
+    assert "annual_rainfall" not in res_yd.json()["imputed_fields"]
+    assert "fertilizer" in res_yd.json()["imputed_fields"]

@@ -112,11 +112,11 @@ app.use('/api/weather',  weatherRoutes);
 
 /* MongoDB-backed & unified intelligence routes */
 app.use('/api/disease',       aiMlLimiter, diseaseRoutes);
-app.use('/api/soil',          aiMlLimiter, requireDbConnected, soilRoutes);
+app.use('/api/soil',          aiMlLimiter, soilRoutes);
 app.use('/api/chat',          aiMlLimiter, requireDbConnected, chatRoutes);
 app.use('/api/alerts',        requireDbConnected, alertRoutes);
 app.use('/api/market',        marketRoutes);
-app.use('/api/crops',         requireDbConnected, cropRoutes);
+app.use('/api/crops',         cropRoutes);
 app.use('/api/notifications', requireDbConnected, notificationRoutes);
 app.use('/api/intelligence',  aiMlLimiter, intelligenceRoutes);
 

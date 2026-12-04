@@ -1,7 +1,7 @@
 # AgriMate Public Datasets Inventory
 
-> **Generated:** 2026-12-02 16:04 UTC
-> **Disk Check (`data_root`):** 17.57 GB free of 89.01 GB
+> **Generated:** 2026-12-03 16:33 UTC
+> **Disk Check (`data_root`):** 141.34 GB free of 200.0 GB
 
 Each dataset below has been audited for Indian agricultural relevance, license clarity, duplicate risk, and external validation suitability. None are claimed to be present locally unless verified in `AGRIMATE_DATA/raw/public/`.
 

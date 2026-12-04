@@ -6,8 +6,22 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const LEGACY_ML_DIR = path.join(__dirname, '..', 'ml_model');
+const D_DRIVE_MODELS_DIR = 'D:\\AGRIMATE_MODELS';
+const D_DRIVE_MANIFEST_PATH = 'D:\\AGRIMATE_DATA\\metadata\\dataset_manifest.json';
 const ACTIVE_MODELS_DIR = path.join(REPO_ROOT, 'AGRIMATE_MODELS');
 const DATASET_MANIFEST_PATH = path.join(REPO_ROOT, 'AGRIMATE_DATA', 'metadata', 'dataset_manifest.json');
+
+function resolveDefaultModelsDir() {
+  if (process.env.AGRIMATE_MODELS_DIR) return process.env.AGRIMATE_MODELS_DIR;
+  if (fs.existsSync(path.join(D_DRIVE_MODELS_DIR, 'registry.json'))) return D_DRIVE_MODELS_DIR;
+  return ACTIVE_MODELS_DIR;
+}
+
+function resolveDefaultManifestPath() {
+  if (process.env.AGRIMATE_MANIFEST_PATH) return process.env.AGRIMATE_MANIFEST_PATH;
+  if (fs.existsSync(D_DRIVE_MANIFEST_PATH)) return D_DRIVE_MANIFEST_PATH;
+  return DATASET_MANIFEST_PATH;
+}
 
 function safeReadJson(filePath) {
   try {
@@ -47,30 +61,50 @@ export function getLegacyKerasMetadata() {
 /**
  * Authoritative active source of truth: reads AGRIMATE_MODELS/registry.json & AGRIMATE_DATA manifest.
  */
-export function getActiveRegistryMetadata({ modelsDir = ACTIVE_MODELS_DIR, manifestPath = DATASET_MANIFEST_PATH } = {}) {
-  const reg = safeReadJson(path.join(modelsDir, 'registry.json')) || { active: {} };
-  const manifest = safeReadJson(manifestPath);
+export function getActiveRegistryMetadata({ modelsDir, manifestPath } = {}) {
+  const effectiveModelsDir = modelsDir || resolveDefaultModelsDir();
+  const effectiveManifestPath = manifestPath || resolveDefaultManifestPath();
+  const reg = safeReadJson(path.join(effectiveModelsDir, 'registry.json')) || { active: {} };
+  const manifest = safeReadJson(effectiveManifestPath);
   const activeSlots = reg.active || {};
   const slotKeys = Object.keys(activeSlots);
 
   const cropSlot = activeSlots.crop_classifier;
+  const soilSlot = activeSlots.soil_classifier;
+  const tabDir = path.join(effectiveModelsDir, 'tabular');
+  let tabularModels = [];
+  try {
+    if (fs.existsSync(tabDir)) {
+      tabularModels = fs
+        .readdirSync(tabDir)
+        .filter(f => f.endsWith('.joblib'))
+        .map(f => f.replace(/\.joblib$/, ''))
+        .sort();
+    }
+  } catch {
+    tabularModels = [];
+  }
   const supportedCrops = [];
   for (const [k, slot] of Object.entries(activeSlots)) {
-    if (k !== 'crop_classifier' && slot?.supported_crops) {
+    if (k.startsWith('disease_') && slot?.supported_crops) {
       supportedCrops.push(...slot.supported_crops);
     }
   }
 
+  const totalModels = slotKeys.length + tabularModels.length;
   return {
     sourceOfTruth: 'agrimate-ml-platform',
     modelVersion:
       process.env.ML_MODEL_VERSION ||
       cropSlot?.model_version ||
-      (slotKeys.length ? `agrimate-hierarchical-${slotKeys.length}models` : 'agrimate-hierarchical-untrained'),
+      (totalModels ? `agrimate-hierarchical-${totalModels}models` : 'agrimate-hierarchical-untrained'),
     datasetVersion: process.env.ML_DATASET_VERSION || manifest?.dataset_version || '1.0.0',
     architecture: 'Hierarchical Crop Router (PyTorch / FastAPI)',
-    trainedModelsCount: slotKeys.length,
+    trainedModelsCount: totalModels,
+    visionModelsCount: slotKeys.length,
+    tabularModels,
     activeSlots: slotKeys,
+    soilClassifierActive: Boolean(soilSlot),
     supportedCrops: Array.from(new Set(supportedCrops)),
     classesCount: cropSlot?.supported_classes?.length || 0,
     totalImagesInManifest: manifest?.counts?.total_images ?? 0,

@@ -191,6 +191,8 @@ DEFAULT_LAYER_LABEL_MAPPINGS: Dict[str, Any] = {
     "Raspberry___healthy": {"crop": "Raspberry", "condition_type": "healthy", "condition": "Healthy Plant"},
     "Soybean___healthy": {"crop": "Soybean", "condition_type": "healthy", "condition": "Healthy Plant"},
     "Squash___Powdery_mildew": {"crop": "Squash", "condition_type": "fungal_disease", "condition": "Squash Powdery Mildew"},
+    "Strawberry___healthy": {"crop": "Strawberry", "condition_type": "healthy", "condition": "Healthy Plant"},
+    "Strawberry___Leaf_scorch": {"crop": "Strawberry", "condition_type": "fungal_disease", "condition": "Strawberry Leaf Scorch"},
     # Wheat leaf disease dataset
     "wheat_leaf/Healthy": {"crop": "Wheat", "condition_type": "healthy", "condition": "Healthy Plant"},
     "wheat_leaf/septoria": {"crop": "Wheat", "condition_type": "fungal_disease", "condition": "Wheat Septoria Leaf Blotch"},

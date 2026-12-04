@@ -302,9 +302,24 @@ def train_and_evaluate_classifier(
     use_sampler = bool(t_cfg.get("use_weighted_sampler", True)) and len(train_ds) > 0
     sampler = make_balanced_sampler(train_ds.targets) if use_sampler else None
     eff_bs = min(batch_size, max(1, len(train_ds)))
+    req_workers = max(0, int(t_cfg.get("num_workers", 0)))
+    pin_mem = device.type == "cuda"
 
-    train_loader = DataLoader(train_ds, batch_size=eff_bs, sampler=sampler, shuffle=(sampler is None), num_workers=0)
-    val_loader = DataLoader(val_ds, batch_size=min(eff_bs, len(val_ds)), shuffle=False, num_workers=0)
+    def _make_loader(ds: AgriMateImageDataset, bs: int, loader_sampler=None, shuffle: bool = False, persistent: bool = True) -> DataLoader:
+        eff_workers = req_workers if (req_workers > 0 and len(ds) >= 32) else 0
+        kw: Dict[str, Any] = {
+            "batch_size": bs,
+            "sampler": loader_sampler,
+            "shuffle": shuffle if loader_sampler is None else False,
+            "num_workers": eff_workers,
+            "pin_memory": pin_mem,
+        }
+        if eff_workers > 0 and persistent:
+            kw["persistent_workers"] = True
+        return DataLoader(ds, **kw)
+
+    train_loader = _make_loader(train_ds, eff_bs, loader_sampler=sampler, shuffle=(sampler is None), persistent=True)
+    val_loader = _make_loader(val_ds, min(eff_bs, len(val_ds)), shuffle=False, persistent=True)
 
     pretrained = bool(t_cfg.get("pretrained_default", True))
     offline_mode = bool(t_cfg.get("offline_mode", False))
@@ -367,6 +382,7 @@ def train_and_evaluate_classifier(
         tr_loss = _run_epoch(model, train_loader, opt_head, criterion, device, use_amp, scaler, grad_accum)
         va_loss, va_f1 = evaluate_val_loss_f1()
         history.append({"epoch": epoch_counter, "phase": "head", "train_loss": round(tr_loss, 4), "val_loss": round(va_loss, 4), "val_macro_f1": round(va_f1, 4)})
+        print(f"[{experiment_name}] epoch {epoch_counter}/{head_epochs + fine_epochs} (head) train_loss={tr_loss:.4f} val_loss={va_loss:.4f} val_macro_f1={va_f1:.4f}", flush=True)
         if va_f1 >= best_score:
             best_score = va_f1
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
@@ -389,6 +405,7 @@ def train_and_evaluate_classifier(
         sched.step()
         va_loss, va_f1 = evaluate_val_loss_f1()
         history.append({"epoch": epoch_counter, "phase": "finetune", "train_loss": round(tr_loss, 4), "val_loss": round(va_loss, 4), "val_macro_f1": round(va_f1, 4)})
+        print(f"[{experiment_name}] epoch {epoch_counter}/{total_target_epochs} (finetune) train_loss={tr_loss:.4f} val_loss={va_loss:.4f} val_macro_f1={va_f1:.4f}", flush=True)
         if va_f1 > best_score:
             best_score = va_f1
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
@@ -427,24 +444,29 @@ def train_and_evaluate_classifier(
         calibrator=calibrator, domain_tags=val_domains, sample_paths=val_paths, history=history,
     )
 
+    # Shut down persistent training/validation workers cleanly before opening test/external loaders (prevents WinError 1455)
+    del train_loader, val_loader
+
     test_report: Optional[Dict[str, Any]] = None
     test_lat_ms: Optional[float] = None
     if test_ds is not None and len(test_ds) > 0:
-        test_loader = DataLoader(test_ds, batch_size=min(eff_bs, len(test_ds)), shuffle=False, num_workers=0)
+        test_loader = _make_loader(test_ds, min(eff_bs, len(test_ds)), shuffle=False, persistent=False)
         tl, tf, ty, tdom, tp, test_lat_ms = extract_predictions(model, test_loader, device)
         test_report = evaluate_multiclass_predictions(
             tl, tf, ty, idx_to_class, eval_dir, split_label="test",
             calibrator=calibrator, domain_tags=tdom, sample_paths=tp, history=history,
         )
+        del test_loader
 
     ext_report: Optional[Dict[str, Any]] = None
     if ext_ds is not None and len(ext_ds) > 0:
-        ext_loader = DataLoader(ext_ds, batch_size=min(eff_bs, len(ext_ds)), shuffle=False, num_workers=0)
+        ext_loader = _make_loader(ext_ds, min(eff_bs, len(ext_ds)), shuffle=False, persistent=False)
         el, ef, ey, edom, ep, _ = extract_predictions(model, ext_loader, device)
         ext_report = evaluate_multiclass_predictions(
             el, ef, ey, idx_to_class, eval_dir, split_label="external_indian_field",
             calibrator=calibrator, domain_tags=edom, sample_paths=ep, history=history,
         )
+        del ext_loader
 
     with open(output_dir / "class_names.json", "w", encoding="utf-8") as f:
         json.dump({str(i): name for i, name in idx_to_class.items()}, f, indent=2)
