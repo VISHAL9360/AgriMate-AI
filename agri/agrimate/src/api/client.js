@@ -2,11 +2,13 @@
   Local dev:  VITE_API_URL is set but Vite proxy intercepts /api → localhost:5001
   Production: VITE_API_URL=https://agrimates.onrender.com/api (full URL used directly)
 */
-const rawApiUrl = import.meta.env.VITE_API_URL || '/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
 
 /* For local dev (http://localhost:...) use relative /api so Vite proxy works.
-   For production (https://...) use the full URL directly. */
-const API_BASE = rawApiUrl.startsWith('https://') ? rawApiUrl.replace(/\/$/, '') : '/api';
+   For production (https://...) normalize to .../api directly. */
+const API_BASE = rawApiUrl.startsWith('https://')
+  ? (rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`)
+  : '/api';
 
 class ApiError extends Error {
   constructor(message, status, data = null) {
@@ -62,7 +64,9 @@ export async function api(path, { method = 'GET', body, formData, auth = true, t
       );
     }
     throw new ApiError(
-      'Cannot reach the backend API server (expected on http://localhost:5001). Start the backend server and try again.',
+      API_BASE === '/api'
+        ? 'Cannot reach the backend API server (expected on http://localhost:5001). Start the backend server and try again.'
+        : 'Cannot reach the deployed AgriMate backend API server. If Render is waking up from sleep, please retry in a few seconds.',
       0
     );
   } finally {
@@ -73,7 +77,7 @@ export async function api(path, { method = 'GET', body, formData, auth = true, t
   if (!res.ok) {
     const fallback =
       res.status >= 500
-        ? 'Backend API server (port 5001) is not running or unreachable.'
+        ? (API_BASE === '/api' ? 'Backend API server (port 5001) is not running or unreachable.' : 'Backend API server encountered an error or is temporarily unreachable.')
         : 'Request failed';
     throw new ApiError(data.error || fallback, res.status, data);
   }

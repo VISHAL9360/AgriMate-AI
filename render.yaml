@@ -1,0 +1,68 @@
+services:
+  - type: web
+    name: agrimate-backend
+    runtime: node
+    rootDir: agri/agrimate/backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"
+      - key: ALLOW_OFFLINE_DEMO_FALLBACK
+        value: "false"
+      - key: ML_SERVICE_URL
+        fromService:
+          type: web
+          name: agrimate-ml
+          property: hostport
+      - key: ML_API_KEY
+        fromService:
+          type: web
+          name: agrimate-ml
+          envVarKey: ML_API_KEY
+      - key: ML_HTTP_TIMEOUT_MS
+        value: "30000"
+      - key: ML_JOB_TIMEOUT_MS
+        value: "30000"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+
+  - type: web
+    name: agrimate-ml
+    runtime: python
+    # PyTorch + Keras MobileNetV2 uses >1 GB RSS at startup, exceeding the 512 MB free/starter limit.
+    plan: standard
+    buildCommand: pip install --upgrade pip && pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -r ml_platform/requirements-render.txt
+    startCommand: uvicorn ml_platform.api.app:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: AGRIMATE_ENV
+        value: production
+      - key: KERAS_BACKEND
+        value: torch
+      - key: AGRIMATE_ENABLE_EXISTING_KERAS
+        value: "true"
+      - key: ML_DEVICE
+        value: cpu
+      - key: ML_INFERENCE_TIMEOUT_SEC
+        value: "25.0"
+      - key: ML_MAX_WORKERS
+        value: "2"
+      - key: ML_API_KEY
+        generateValue: true

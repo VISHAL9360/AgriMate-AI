@@ -15,6 +15,7 @@ import {
   callSeasonalRiskService,
   callYieldPredictService,
   mapTFResult,
+  resolveMlBaseUrl,
 } from '../utils/diseaseMl.js';
 import {
   clearQueueForTests,
@@ -461,4 +462,11 @@ test('Express routes enforce auth/validation and fail closed without DB hang whe
     if (prevMlUrl === undefined) delete process.env.ML_SERVICE_URL;
     else process.env.ML_SERVICE_URL = prevMlUrl;
   }
+});
+
+test('resolveMlBaseUrl normalizes Render hostport, bare external hosts, and explicit URLs', () => {
+  assert.equal(resolveMlBaseUrl('agrimate-ml:10000'), 'http://agrimate-ml:10000');
+  assert.equal(resolveMlBaseUrl('agrimate-ml'), 'http://agrimate-ml');
+  assert.equal(resolveMlBaseUrl('agrimate-ml.onrender.com/'), 'https://agrimate-ml.onrender.com');
+  assert.equal(resolveMlBaseUrl('https://agrimate-ml.onrender.com/'), 'https://agrimate-ml.onrender.com');
 });

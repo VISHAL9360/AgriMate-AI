@@ -33,18 +33,31 @@ if (!process.env.JWT_SECRET) {
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-const allowedOrigins = [
-  process.env.CORS_ORIGIN,
+const parseOrigins = raw =>
+  String(raw || '')
+    .split(',')
+    .map(origin => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([
+  ...parseOrigins(process.env.CORS_ORIGIN),
+  ...parseOrigins(process.env.CORS_ORIGINS),
+  ...parseOrigins(process.env.FRONTEND_URL),
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:5175',
   'http://localhost:5176',
   'https://agri11-06-frontend.onrender.com',
-].filter(Boolean);
+]));
+
+const allowVercelPreviews = process.env.ALLOW_VERCEL_PREVIEWS === 'true';
 
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin || allowedOrigins.includes(origin)) cb(null, true);
+    if (!origin) return cb(null, true);
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    const isVercelPreview = allowVercelPreviews && /^https:\/\/[a-z0-9-]+(?:-[a-z0-9-]+)*\.vercel\.app$/i.test(cleanOrigin);
+    if (allowedOrigins.includes(cleanOrigin) || isVercelPreview) cb(null, true);
     else cb(new Error(`Origin ${origin} not allowed`));
   },
   credentials: true,

@@ -11,6 +11,12 @@ import { validateRecommendationPolicy } from './policyGuard.js';
 const DEFAULT_ML_URL = 'http://127.0.0.1:8000';
 const DEFAULT_ML_HTTP_TIMEOUT_MS = Math.max(5000, Number(process.env.ML_HTTP_TIMEOUT_MS || process.env.ML_JOB_TIMEOUT_MS || 20000));
 
+export function resolveMlBaseUrl(mlUrl = '') {
+  const raw = String(mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).trim().replace(/\/+$/, '');
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return raw.includes(':') || !raw.includes('.') ? `http://${raw}` : `https://${raw}`;
+}
+
 export const TF_MODEL_META = {
   model: 'AgriMate-Hierarchical-ML (PyTorch / FastAPI)',
   architecture: 'QualityGate -> CropID + OOD -> Hierarchical Disease Router',
@@ -276,7 +282,7 @@ export async function callTFService(
   { cropHint = '', requestId = '', mlUrl = '', apiKey = '', timeoutMs = DEFAULT_ML_HTTP_TIMEOUT_MS, fetchImpl = globalThis.fetch } = {},
 ) {
   if (!imageInput?.buffer?.length) return { ok: false, offline: true };
-  const baseUrl = (mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).replace(/\/$/, '');
+  const baseUrl = resolveMlBaseUrl(mlUrl);
   const endpoint = `${baseUrl}/predict/complete`;
   const effectiveKey = apiKey || process.env.ML_API_KEY || '';
   const t0 = Date.now();
@@ -755,7 +761,7 @@ export async function analyzeSoilImage(
     };
   }
 
-  const baseUrl = (mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).replace(/\/$/, '');
+  const baseUrl = resolveMlBaseUrl(mlUrl);
   const endpoint = `${baseUrl}/predict/soil`;
   const effectiveKey = apiKey || process.env.ML_API_KEY || '';
   const incomingReqId = req.headers?.['x-request-id'] || '';
@@ -868,7 +874,7 @@ async function postMlJson(
   payload,
   { validateData, unavailableMessage, unreachableMessage, fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = 8000 } = {},
 ) {
-  const baseUrl = (mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).replace(/\/$/, '');
+  const baseUrl = resolveMlBaseUrl(mlUrl);
   const endpoint = `${baseUrl}${endpointPath}`;
   const effectiveKey = apiKey || process.env.ML_API_KEY || '';
   try {
