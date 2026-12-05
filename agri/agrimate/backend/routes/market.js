@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { isDbConnected, requireDbConnected } from '../middleware/dbGuard.js';
 import MarketPrice from '../models/MarketPrice.js';
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
@@ -104,7 +105,7 @@ async function fetchAgmarknetPrices(state) {
 
 /* GET /api/market/prices — all crops, live (Agmarknet if configured, else simulated) */
 router.get('/prices', requireAuth, async (req, res) => {
-  const user = await User.findById(req.user.id);
+  const user = isDbConnected() ? await User.findById(req.user.id).select('location farm').lean() : null;
   const state = user?.location?.state || user?.farm?.state || 'Punjab';
   const agmarknet = await fetchAgmarknetPrices(state);
 
@@ -151,7 +152,7 @@ router.get('/prices', requireAuth, async (req, res) => {
 /* GET /api/market/prices/:crop — single crop with history + mandis */
 router.get('/prices/:crop', requireAuth, async (req, res) => {
   const crop = req.params.crop;
-  const user = await User.findById(req.user.id);
+  const user = isDbConnected() ? await User.findById(req.user.id).select('location farm').lean() : null;
   const state = user?.location?.state || user?.farm?.state || 'Punjab';
 
   if (!BASE[crop]) return res.status(404).json({ error: 'Crop not found' });
@@ -208,7 +209,7 @@ router.get('/prices/:crop', requireAuth, async (req, res) => {
 });
 
 /* POST /api/market/save — save price snapshot to DB */
-router.post('/save', requireAuth, async (req, res) => {
+router.post('/save', requireAuth, requireDbConnected, async (req, res) => {
   const { cropName, price, state } = req.body;
   if (!cropName || !price) return res.status(400).json({ error: 'cropName and price required' });
 
@@ -245,7 +246,7 @@ router.post('/save', requireAuth, async (req, res) => {
 });
 
 /* GET /api/market/history/:crop */
-router.get('/history/:crop', requireAuth, async (req, res) => {
+router.get('/history/:crop', requireAuth, requireDbConnected, async (req, res) => {
   const records = await MarketPrice.find({ cropName: req.params.crop })
     .sort({ createdAt: -1 }).limit(30).lean();
   res.json({ records });

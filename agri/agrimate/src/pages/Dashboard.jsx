@@ -269,8 +269,14 @@ export default function Dashboard() {
       try {
         const res = await analysisApi.disease(file);
         setScanResult(res);
+        analysisApi
+          .history()
+          .then((hRes) => {
+            if (Array.isArray(hRes?.history)) setHistoryList(hRes.history.slice(0, 3));
+          })
+          .catch(() => {});
       } catch (err) {
-        setScanError(err?.message || 'Could not complete scan. Open full Disease Lab for quality override.');
+        setScanError(err?.message || 'Could not complete scan. Open full Disease Lab for detailed guidance.');
       } finally {
         setScanLoading(false);
       }

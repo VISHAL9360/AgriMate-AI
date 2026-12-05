@@ -10,8 +10,12 @@ class HealthResponse(BaseModel):
     environment: str
     api_key_configured: bool
     device: str
+    gpu_name: Optional[str] = None
+    models_ready: bool = False
+    active_backend: Optional[str] = None
     models_loaded: Dict[str, Any]
     telemetry_summary: Dict[str, Any]
+    error: Optional[str] = None
 
 
 class StandardPredictionResponse(BaseModel):
@@ -34,6 +38,9 @@ class StandardPredictionResponse(BaseModel):
     localization_status: str = "Localization unavailable"
     expert_review_required: bool = True
     supported_class_status: str = "unknown"
+    calibrated: bool = False
+    gradcam_overlay: Optional[str] = None
+    gradcam_available: bool = False
     model_version: str
     dataset_version: str
     latency_ms: float

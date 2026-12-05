@@ -1,6 +1,7 @@
 node_modules/
 tf_env/
 .venv/
+.venv_ml/
 venv/
 __pycache__/
 *.py[cod]
@@ -24,5 +25,6 @@ AGRIMATE_DATA/
 AGRIMATE_MODELS/
 Dataset/
 mlruns/
+logs/
 dist/
 build/

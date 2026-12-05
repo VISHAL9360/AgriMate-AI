@@ -51,7 +51,8 @@ export function AuthProvider({ children }) {
         localStorage.setItem('agrimate_user', JSON.stringify(merged));
       })
       .catch((err) => {
-        if (err?.status === 401) {
+        const deletedUser = err?.status === 404 && err?.data?.error === 'User not found';
+        if (err?.status === 401 || deletedUser) {
           setToken(null);
           localStorage.removeItem('agrimate_user');
           setUser(null);

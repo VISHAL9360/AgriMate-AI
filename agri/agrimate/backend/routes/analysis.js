@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { requireAuth } from '../middleware/auth.js';
-import { isDbConnected } from '../middleware/dbGuard.js';
+import { isDbConnected, requireDbConnected } from '../middleware/dbGuard.js';
 import User from '../models/User.js';
 import { analyzeDiseaseImage, analyzeSoilImage, SOIL_MOCK_META } from '../utils/diseaseMl.js';
 import { buildFreshness } from '../utils/freshness.js';
+import { persistDiseaseRecord } from '../utils/persistDisease.js';
 import { recordAudit } from '../utils/audit.js';
 
 const router = Router();
@@ -98,22 +99,53 @@ router.post('/disease', requireAuth, upload.single('image'), async (req, res) =>
     analyzedAt: new Date().toISOString(),
   };
 
+  let persistedRecordId = null;
+  let persisted = false;
   if (isDbConnected()) {
-    try {
-      const { gradcamOverlay: _omittedFromHistory, ...historySnapshot } = result;
-      await User.findByIdAndUpdate(req.user.id, {
-        $push: { analysisHistory: { $each: [{ type: 'disease', result: historySnapshot, createdAt: new Date() }], $slice: -50 } },
-      });
-    } catch { /* non-blocking */ }
+    const savedRecord = await persistDiseaseRecord({ req, user, diseaseData: result });
+    persistedRecordId = savedRecord?._id || null;
+    persisted = Boolean(persistedRecordId);
+    const { gradcamOverlay: _omittedFromHistory, ...historySnapshot } = result;
+    await Promise.all([
+      User.findByIdAndUpdate(req.user.id, {
+        $push: {
+          analysisHistory: {
+            $each: [{ type: 'disease', result: { ...historySnapshot, analysisId: persistedRecordId }, createdAt: new Date() }],
+            $slice: -50,
+          },
+        },
+      }),
+      recordAudit(req, {
+        action: 'analysis.disease',
+        resource: 'DiseaseAnalysis',
+        meta: {
+          recordId: persistedRecordId,
+          disease: result.disease,
+          usedRealAI: result.usedRealAI,
+          predictionStatus: result.predictionStatus,
+          persisted,
+        },
+      }),
+    ]);
+  } else {
+    await recordAudit(req, {
+      action: 'analysis.disease',
+      resource: 'DiseaseAnalysis',
+      meta: {
+        recordId: persistedRecordId,
+        disease: result.disease,
+        usedRealAI: result.usedRealAI,
+        predictionStatus: result.predictionStatus,
+        persisted,
+      },
+    });
   }
 
-  await recordAudit(req, {
-    action: 'analysis.disease',
-    resource: 'DiseaseAnalysis',
-    meta: { disease: result.disease, usedRealAI: result.usedRealAI, predictionStatus: result.predictionStatus },
+  res.json({
+    ...result,
+    analysisId: persistedRecordId,
+    persisted,
   });
-
-  res.json(result);
 });
 
 router.post('/soil', requireAuth, upload.single('image'), async (req, res) => {
@@ -186,8 +218,8 @@ router.post('/soil', requireAuth, upload.single('image'), async (req, res) => {
 });
 
 /* Get analysis history */
-router.get('/history', requireAuth, async (req, res) => {
-  const user = await User.findById(req.user.id).select('analysisHistory');
+router.get('/history', requireAuth, requireDbConnected, async (req, res) => {
+  const user = await User.findById(req.user.id).select('analysisHistory').lean();
   const history = (user?.analysisHistory || []).slice().reverse().slice(0, 20);
   res.json({ history });
 });

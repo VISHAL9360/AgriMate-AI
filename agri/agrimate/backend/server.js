@@ -122,6 +122,22 @@ app.use('/api/intelligence',  aiMlLimiter, intelligenceRoutes);
 
 /* Global error handler */
 app.use((err, req, res, _next) => {
+  if (err?.code === 'LIMIT_FILE_SIZE') {
+    const incident = logSystemIncident(err, req, 'UPLOAD_TOO_LARGE');
+    return res.status(413).json({
+      error: 'Uploaded file exceeds the 10 MB size limit.',
+      code: 'LIMIT_FILE_SIZE',
+      incidentId: incident.incidentId,
+    });
+  }
+  if (err?.name === 'MulterError' || err?.type === 'entity.parse.failed') {
+    const incident = logSystemIncident(err, req, 'BAD_REQUEST_PAYLOAD');
+    return res.status(400).json({
+      error: err.message || 'Invalid upload or request payload.',
+      code: err.code || err.type || 'BAD_REQUEST',
+      incidentId: incident.incidentId,
+    });
+  }
   const incident = logSystemIncident(err, req, 'UNHANDLED_API_ERROR');
   const isProd = process.env.NODE_ENV === 'production';
   res.status(err.status || 500).json({

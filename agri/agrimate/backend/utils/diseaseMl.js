@@ -9,6 +9,7 @@ import {
 import { validateRecommendationPolicy } from './policyGuard.js';
 
 const DEFAULT_ML_URL = 'http://127.0.0.1:8000';
+const DEFAULT_ML_HTTP_TIMEOUT_MS = Math.max(5000, Number(process.env.ML_HTTP_TIMEOUT_MS || process.env.ML_JOB_TIMEOUT_MS || 20000));
 
 export const TF_MODEL_META = {
   model: 'AgriMate-Hierarchical-ML (PyTorch / FastAPI)',
@@ -272,7 +273,7 @@ export function extractImageInput(req) {
 
 export async function callTFService(
   imageInput,
-  { cropHint = '', requestId = '', mlUrl = '', apiKey = '', timeoutMs = 12000, fetchImpl = globalThis.fetch } = {},
+  { cropHint = '', requestId = '', mlUrl = '', apiKey = '', timeoutMs = DEFAULT_ML_HTTP_TIMEOUT_MS, fetchImpl = globalThis.fetch } = {},
 ) {
   if (!imageInput?.buffer?.length) return { ok: false, offline: true };
   const baseUrl = (mlUrl || process.env.ML_SERVICE_URL || DEFAULT_ML_URL).replace(/\/$/, '');
@@ -485,7 +486,7 @@ export function pickMockDisease(seed = Date.now(), { location = '' } = {}) {
 
 export async function analyzeDiseaseImage(
   req,
-  { location = '', fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = 12000, forceReanalyze: forceOpt = false } = {},
+  { location = '', fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = DEFAULT_ML_HTTP_TIMEOUT_MS, forceReanalyze: forceOpt = false } = {},
 ) {
   const forceReanalyze = Boolean(forceOpt) || String(req.query?.force || req.body?.forceReanalyze || '').toLowerCase() === 'true';
   const userId = req.user?.id || 'anon';
@@ -554,9 +555,20 @@ export async function analyzeDiseaseImage(
       return unavail;
     }
     if (mlCall.ok && (mlCall.data?.predicted_condition || mlCall.data?.prediction)) {
+      const isLegacyKeras = String(mlCall.data?.model_version || '').startsWith('legacy-keras');
+      const modelMeta = isLegacyKeras
+        ? {
+            model: 'AgriMate-MobileNetV2-18c (Keras / PyTorch-CUDA)',
+            architecture: 'QualityGate -> MobileNetV2-18c + Entropy/Margin Uncertainty',
+            analysisType: 'Deep Learning — MobileNetV2 18-Class Classifier (FastAPI GPU)',
+            framework: 'Keras 3 / PyTorch CUDA',
+            inputSize: '224x224',
+            isRealAI: true,
+          }
+        : TF_MODEL_META;
       finalResult = {
         ...mapTFResult(mlCall.data, { location }),
-        ...TF_MODEL_META,
+        ...modelMeta,
         modelVersion: mlCall.data?.model_version || registry.modelVersion,
         datasetVersion: mlCall.data?.dataset_version || registry.datasetVersion,
         usedRealAI: true,
@@ -731,7 +743,7 @@ function _matchSoilGuidance(label = '') {
 
 export async function analyzeSoilImage(
   req,
-  { location = '', fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = 12000 } = {},
+  { location = '', fetchImpl = globalThis.fetch, mlUrl = '', apiKey = '', timeoutMs = DEFAULT_ML_HTTP_TIMEOUT_MS } = {},
 ) {
   const imageInput = extractImageInput(req);
   if (!imageInput?.buffer?.length) {

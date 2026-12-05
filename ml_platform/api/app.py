@@ -13,6 +13,7 @@ import uuid
 from typing import Any, Dict, Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import joblib
 import numpy as np
@@ -29,6 +30,7 @@ try:
         load_ml_config,
         resolve_ml_paths,
     )
+    from ..keras_adapter import ExistingKerasDiseaseModel
     from ..localization_severity import (
         compute_severity_from_segmentation_mask,
         predict_localization,
@@ -52,6 +54,7 @@ except ImportError:  # pragma: no cover
         load_ml_config,
         resolve_ml_paths,
     )
+    from ml_platform.keras_adapter import ExistingKerasDiseaseModel
     from ml_platform.localization_severity import (
         compute_severity_from_segmentation_mask,
         predict_localization,
@@ -96,6 +99,7 @@ def create_app(
     models_root_override: Optional[Path] = None,
     environment_override: Optional[str] = None,
     request_timeout_override: Optional[float] = None,
+    enable_existing_keras: Optional[bool] = None,
 ) -> FastAPI:
     eff_cfg_path = config_path
     if eff_cfg_path is None:
@@ -126,6 +130,43 @@ def create_app(
     concurrency_sem = asyncio.Semaphore(max_workers)
     tabular_cache: Dict[str, Dict[str, Any]] = {}
     tabular_lock = threading.Lock()
+
+    keras_flag_env = os.environ.get("AGRIMATE_ENABLE_EXISTING_KERAS", "true").strip().lower() != "false"
+    use_existing_keras = (
+        enable_existing_keras
+        if enable_existing_keras is not None
+        else (models_root_override is None and keras_flag_env)
+    )
+    keras_adapter = ExistingKerasDiseaseModel() if use_existing_keras else None
+    startup_errors: list[str] = []
+
+    def _has_hierarchical_weights() -> bool:
+        return (models_root / "crop_classifier" / "model.pt").exists()
+
+    def _initialize_models_once() -> None:
+        startup_errors.clear()
+        if _has_hierarchical_weights():
+            _, err = router._get_bundle("crop_classifier", models_root / "crop_classifier")
+            if err:
+                startup_errors.append(err)
+            disease_root = models_root / "disease_classifiers"
+            if disease_root.exists():
+                for d in sorted(disease_root.iterdir()):
+                    if d.is_dir() and (d / "model.pt").exists():
+                        _, derr = router._get_bundle(f"disease:{d.name}", d)
+                        if derr:
+                            startup_errors.append(derr)
+            soil_dir = models_root / "soil_classifier"
+            if (soil_dir / "model.pt").exists():
+                _, serr = router._get_bundle("soil_classifier", soil_dir)
+                if serr:
+                    startup_errors.append(serr)
+        elif keras_adapter is not None and keras_adapter.artifacts_present():
+            if not keras_adapter.load() and keras_adapter.load_error:
+                startup_errors.append(keras_adapter.load_error)
+
+    # Eagerly initialize models once when creating app (supports both TestClient & uvicorn startup)
+    _initialize_models_once()
 
     def _load_tabular_bundle(bundle_name: str) -> Optional[Dict[str, Any]]:
         with tabular_lock:
@@ -169,6 +210,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        _initialize_models_once()
         try:
             yield
         finally:
@@ -180,6 +222,18 @@ def create_app(
         version="1.0.0",
         description="Security-hardened, quality-gated, non-blocking hierarchical agricultural ML inference API.",
         lifespan=lifespan,
+    )
+    cors_raw = os.environ.get(
+        "ML_CORS_ORIGINS",
+        "http://localhost:5001,http://127.0.0.1:5001,http://localhost:5174,http://127.0.0.1:5174",
+    )
+    cors_origins = [o.strip() for o in cors_raw.split(",") if o.strip()]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-API-Key", "X-Internal-Test-Key", "X-Request-Id"],
     )
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -248,21 +302,84 @@ def create_app(
             return {"active": {}, "history": {}}
         return json.loads(rp.read_text(encoding="utf-8"))
 
+    def _vision_status_snapshot() -> Dict[str, Any]:
+        avail = router.list_available_crop_models()
+        keras_active = bool(keras_adapter is not None and keras_adapter.loaded and not avail["crop_classifier_loaded"])
+        avail["existing_keras_loaded"] = keras_active
+        if keras_adapter is not None:
+            avail["existing_keras_device"] = str(keras_adapter.device)
+            avail["existing_keras_classes"] = len(keras_adapter.class_names)
+            avail["existing_keras_supported_crops"] = keras_adapter.supported_crops
+        models_ready = bool(avail["crop_classifier_loaded"] or keras_active) and not startup_errors
+        backend_name = (
+            "hierarchical_pytorch"
+            if avail["crop_classifier_loaded"]
+            else ("existing_keras_torch" if keras_active else "none")
+        )
+        return {
+            "available": avail,
+            "models_ready": models_ready,
+            "backend_name": backend_name,
+        }
+
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
+        snap = _vision_status_snapshot()
+        missing_prod_key = env_mode == "production" and not _current_api_key()
+        if missing_prod_key:
+            status_val = "misconfigured_missing_api_key"
+        elif startup_errors or not snap["models_ready"]:
+            status_val = "degraded"
+        else:
+            status_val = "ok"
+        gpu_name = hw["gpus"][0]["name"] if hw.get("gpus") else None
         return HealthResponse(
-            status="ok" if not (env_mode == "production" and not _current_api_key()) else "misconfigured_missing_api_key",
+            status=status_val,
             environment=env_mode,
             api_key_configured=bool(_current_api_key()),
             device=hw["recommended_device"],
-            models_loaded=router.list_available_crop_models(),
+            gpu_name=gpu_name,
+            models_ready=snap["models_ready"] and not missing_prod_key,
+            active_backend=snap["backend_name"],
+            models_loaded=snap["available"],
             telemetry_summary=monitor.summarize_telemetry(),
+            error=startup_errors[0] if startup_errors else None,
         )
+
+    @app.get("/ready")
+    def ready() -> JSONResponse:
+        snap = _vision_status_snapshot()
+        missing_prod_key = env_mode == "production" and not _current_api_key()
+        is_ready = bool(snap["models_ready"] and not missing_prod_key and not startup_errors)
+        body = {
+            "ready": is_ready,
+            "active_backend": snap["backend_name"],
+            "device": hw["recommended_device"],
+            "gpu_name": hw["gpus"][0]["name"] if hw.get("gpus") else None,
+            "models_loaded": snap["available"],
+            "errors": startup_errors,
+        }
+        return JSONResponse(status_code=200 if is_ready else 503, content=body)
+
+    @app.get("/model-info", dependencies=[Depends(verify_api_key)])
+    def model_info() -> Dict[str, Any]:
+        snap = _vision_status_snapshot()
+        return {
+            "active_backend": snap["backend_name"],
+            "models_ready": snap["models_ready"],
+            "hardware": hw,
+            "hierarchical_models": router.list_available_crop_models(),
+            "existing_keras_model": keras_adapter.info() if keras_adapter is not None else None,
+            "registry": _read_registry().get("active", {}),
+            "dataset_version": dataset_version,
+        }
 
     @app.get("/models", dependencies=[Depends(verify_api_key)])
     def list_models() -> Dict[str, Any]:
+        snap = _vision_status_snapshot()
         return {
-            "available_weights": router.list_available_crop_models(),
+            "available_weights": snap["available"],
+            "active_backend": snap["backend_name"],
             "registry": _read_registry().get("active", {}),
             "dataset_version": dataset_version,
         }
@@ -374,7 +491,23 @@ def create_app(
                 if stage_mode == "crop":
                     st = router._predict_bundle("crop_classifier", models_root / "crop_classifier", img, is_crop_stage=True)
                     return {"stage": "crop", "data": st}
-                return {"stage": "complete", "data": router.predict(img, crop_hint=crop_hint, skip_quality=True)}
+                if _has_hierarchical_weights():
+                    return {
+                        "stage": "complete",
+                        "backend": "hierarchical_pytorch",
+                        "data": router.predict(img, crop_hint=crop_hint, skip_quality=True),
+                    }
+                if keras_adapter is not None and keras_adapter.artifacts_present():
+                    return {
+                        "stage": "complete",
+                        "backend": "existing_keras_torch",
+                        "data": keras_adapter.predict(img, crop_hint=crop_hint, include_gradcam=True),
+                    }
+                return {
+                    "stage": "complete",
+                    "backend": "hierarchical_pytorch",
+                    "data": router.predict(img, crop_hint=crop_hint, skip_quality=True),
+                }
 
             out_wrap = await _run_off_loop(_infer)
         except asyncio.TimeoutError:
@@ -391,6 +524,24 @@ def create_app(
                     dataset_version=dataset_version,
                     latency_ms=round((time.perf_counter() - t0) * 1000, 2),
                     error=f"Inference exceeded {req_timeout}s concurrency timeout.",
+                ),
+                req_id,
+            )
+        except Exception as exc:
+            logger.exception("req=%s unexpected inference error: %s", req_id, exc)
+            return _reply(
+                500,
+                StandardPredictionResponse(
+                    request_id=req_id,
+                    status="error",
+                    prediction_status="Inference error",
+                    image_quality=q["quality_status"],
+                    quality_details=q,
+                    supported_class_status="error",
+                    model_version="error",
+                    dataset_version=dataset_version,
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    error="Internal inference error occurred; see service logs.",
                 ),
                 req_id,
             )
@@ -475,6 +626,19 @@ def create_app(
         else:
             sev_block = compute_severity_from_segmentation_mask(None)
 
+        is_keras_backend = out_wrap.get("backend") == "existing_keras_torch"
+        model_ver = "legacy-keras-mobilenetv2-18c" if is_keras_backend else "hierarchical-router-v1"
+        limitations = [
+            "Image-based prediction requires field/KVK confirmation before applying chemical treatment.",
+            sev_block["message"],
+        ]
+        if is_keras_backend:
+            limitations.insert(
+                0,
+                "Served by existing trained 18-class MobileNetV2 Keras model (Apple, Banana, Bellpepper, Carrot, Cassava, Cherry) on PyTorch "
+                f"{out.get('device', hw['recommended_device'])}; crops outside these 6 produce types cannot be diagnosed by this model.",
+            )
+
         return _reply(
             200,
             StandardPredictionResponse(
@@ -496,13 +660,13 @@ def create_app(
                 localization_status=loc_info["localization_status"],
                 expert_review_required=out["expert_review_required"],
                 supported_class_status="unsupported" if out.get("ood_rejected") or out["prediction_status"] == "Unsupported crop" else "supported",
-                model_version="hierarchical-router-v1",
+                calibrated=bool(out.get("calibrated", not is_keras_backend)),
+                gradcam_overlay=out.get("gradcam_overlay"),
+                gradcam_available=bool(out.get("gradcam_available")),
+                model_version=model_ver,
                 dataset_version=dataset_version,
                 latency_ms=out["latency_ms"],
-                limitations=[
-                    "Image-based prediction requires field/KVK confirmation before applying chemical treatment.",
-                    sev_block["message"],
-                ],
+                limitations=limitations,
             ),
             req_id,
         )

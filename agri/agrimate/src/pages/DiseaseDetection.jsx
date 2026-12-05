@@ -581,11 +581,14 @@ export default function DiseaseDetection() {
                   Upload Better Photo
                 </button>
                 <button
-                  onClick={() => analyze({ skipQuality: true })}
+                  onClick={() => {
+                    setQualityError(null);
+                    startCamera();
+                  }}
                   className="btn-outline"
                   style={{ padding: '7px 14px', fontSize: 12 }}
                 >
-                  Analyze Anyway (Override)
+                  Retake with Camera
                 </button>
               </div>
             </div>
