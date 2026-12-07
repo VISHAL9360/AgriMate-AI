@@ -224,6 +224,82 @@ async function fetchFromOpenWeather(coords) {
   };
 }
 
+async function fetchFromMetNo(coords) {
+  const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${coords.lat.toFixed(4)}&lon=${coords.lon.toFixed(4)}`;
+  const resp = await fetch(url, {
+    headers: { 'User-Agent': 'AgriMate-AI/1.0 (https://github.com/VISHAL9360/AgriMate-AI)' },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!resp.ok) throw new Error(`MET Norway HTTP ${resp.status}`);
+  const data = await resp.json();
+  const series = data.properties?.timeseries || [];
+  if (!series.length) throw new Error('MET Norway returned empty timeseries');
+
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const byDay = new Map();
+
+  for (const item of series) {
+    const dayKey = String(item.time || '').slice(0, 10);
+    if (!dayKey) continue;
+    const temp = item.data?.instant?.details?.air_temperature;
+    const precip = item.data?.next_6_hours?.details?.precipitation_amount ?? item.data?.next_1_hours?.details?.precipitation_amount ?? 0;
+    const sym = String(item.data?.next_6_hours?.summary?.symbol_code || item.data?.next_1_hours?.summary?.symbol_code || '');
+    if (!byDay.has(dayKey)) {
+      byDay.set(dayKey, { temps: [], precip: 0, sym });
+    }
+    const entry = byDay.get(dayKey);
+    if (typeof temp === 'number') entry.temps.push(temp);
+    entry.precip += Number(precip || 0);
+  }
+
+  const forecast7 = Array.from(byDay.entries())
+    .slice(0, 7)
+    .map(([dayKey, entry]) => {
+      const d = new Date(`${dayKey}T00:00:00Z`);
+      const hi = entry.temps.length ? Math.round(Math.max(...entry.temps)) : 0;
+      const lo = entry.temps.length ? Math.round(Math.min(...entry.temps)) : 0;
+      const isStorm = entry.sym.includes('thunder');
+      const isRain = entry.sym.includes('rain') || entry.precip > 1;
+      const isClear = entry.sym.includes('clearsky') || entry.sym.includes('fair');
+      const icon = isStorm ? 'storm' : isRain ? 'rain' : isClear ? 'sun' : 'cloud';
+      const label = isStorm ? 'Thunderstorm' : isRain ? 'Rain' : isClear ? 'Clear sky' : 'Partly cloudy';
+      const rainPct = isRain ? Math.min(95, Math.max(40, Math.round(entry.precip * 10))) : 10;
+      return {
+        day: days[d.getUTCDay()],
+        date: `${d.getUTCDate()} ${months[d.getUTCMonth()]}`,
+        icon,
+        label,
+        hi,
+        lo,
+        rain: `${rainPct}%`,
+        rainPct,
+        precipMm: Math.round(entry.precip * 10) / 10,
+      };
+    });
+
+  const first = series[0].data?.instant?.details || {};
+  const firstSym = String(series[0].data?.next_1_hours?.summary?.symbol_code || series[0].data?.next_6_hours?.summary?.symbol_code || '');
+  const isRainNow = firstSym.includes('rain');
+  const isClearNow = firstSym.includes('clearsky') || firstSym.includes('fair');
+  return {
+    provider: 'MET Norway',
+    collectedAt: new Date().toISOString(),
+    current: {
+      temp: Math.round(first.air_temperature ?? 0),
+      feelsLike: Math.round(first.air_temperature ?? 0),
+      humidity: Math.round(first.relative_humidity ?? 0),
+      windspeed: Math.round((first.wind_speed ?? 0) * 3.6),
+      uvIndex: Math.round((first.ultraviolet_index_clear_sky ?? 0) * 10) / 10,
+      soilMoisture: 45,
+      precipMm: Math.round((series[0].data?.next_1_hours?.details?.precipitation_amount ?? 0) * 10) / 10,
+      label: isRainNow ? 'Rain' : isClearNow ? 'Clear sky' : 'Partly cloudy',
+      icon: isRainNow ? 'rain' : isClearNow ? 'sun' : 'cloud',
+    },
+    forecast7,
+  };
+}
+
 /**
  * Multi-provider weather abstraction layer:
  * 1. Returns fresh cache if within TTL (30m)
@@ -279,6 +355,17 @@ export async function fetchLiveWeather({ state = 'Punjab', district = '', thresh
     } catch (err) {
       recordProviderFailure('OpenWeather', 'weather', err.message);
       errors.push(`OpenWeather: ${err.message}`);
+    }
+  }
+
+  if (!live) {
+    try {
+      const t0 = Date.now();
+      live = await requestWithRetry(() => fetchFromMetNo(coords), { retries: 1, baseDelayMs: 250 });
+      recordProviderSuccess('MET Norway', 'weather', Date.now() - t0);
+    } catch (err) {
+      recordProviderFailure('MET Norway', 'weather', err.message);
+      errors.push(`MET Norway: ${err.message}`);
     }
   }
 
