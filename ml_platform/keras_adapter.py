@@ -18,6 +18,46 @@ import torch
 
 
 IMG_SIZE = (224, 224)
+DEFAULT_UNSCALED_TEMPERATURE = 1.5
+DEFAULT_UNSCALED_PRIOR_SMOOTHING = 0.06
+
+
+def _read_env_float(name: str, default: float, min_val: float, max_val: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        val = float(raw)
+    except ValueError:
+        return default
+    return max(min_val, min(max_val, val))
+
+
+def smooth_uncalibrated_probs(
+    probs: np.ndarray,
+    temperature: float = 1.0,
+    prior_smoothing: float = 0.0,
+) -> np.ndarray:
+    """Apply temperature scaling and optional uniform prior smoothing while preserving rank order."""
+    p = np.asarray(probs, dtype=np.float64)
+    if p.size == 0:
+        return p
+    if abs(temperature - 1.0) >= 1e-4:
+        safe = np.clip(p, 1e-7, 1.0)
+        scaled = np.log(safe) / float(temperature)
+        scaled -= np.max(scaled)
+        exp_s = np.exp(scaled)
+        p = exp_s / np.sum(exp_s)
+    else:
+        total = float(np.sum(p))
+        if total > 0.0:
+            p = p / total
+
+    eps = max(0.0, min(0.5, float(prior_smoothing)))
+    if eps > 0.0 and len(p) > 1:
+        p = (1.0 - eps) * p + (eps / float(len(p)))
+        p = p / float(np.sum(p))
+    return p
 
 CROP_ALIAS_MAP = {
     "apple": "Apple",
@@ -83,7 +123,12 @@ class ExistingKerasDiseaseModel:
         self.head_layers: List[Any] = []
         self.class_names: Dict[str, str] = {}
         self.supported_crops: List[str] = []
-        self.temperature: float = 1.0
+        self.temperature: float = _read_env_float(
+            "ML_KERAS_UNSCALED_TEMP", DEFAULT_UNSCALED_TEMPERATURE, 1.0, 5.0
+        )
+        self.prior_smoothing: float = _read_env_float(
+            "ML_KERAS_PRIOR_SMOOTHING", DEFAULT_UNSCALED_PRIOR_SMOOTHING, 0.0, 0.25
+        )
         self.calibrated: bool = False
         self.loaded: bool = False
         self.load_error: Optional[str] = None
@@ -122,6 +167,8 @@ class ExistingKerasDiseaseModel:
                         if t_val > 0:
                             self.temperature = t_val
                             self.calibrated = bool(tdata.get("calibrated", True))
+                            if self.calibrated:
+                                self.prior_smoothing = 0.0
                     except (OSError, ValueError, TypeError):
                         pass
 
@@ -191,7 +238,9 @@ class ExistingKerasDiseaseModel:
             "supported_crops": self.supported_crops,
             "classes": list(self.class_names.values()),
             "calibrated": self.calibrated,
+            "provisional_smoothing": not self.calibrated,
             "temperature": self.temperature,
+            "prior_smoothing": self.prior_smoothing,
             "load_ms": self.load_ms,
             "vram_allocated_mb": self.vram_allocated_mb,
             "load_error": self.load_error,
@@ -247,12 +296,11 @@ class ExistingKerasDiseaseModel:
                     raw_out = self.model(xt, training=False)
                 probs = raw_out[0].detach().cpu().numpy().astype(np.float64)
 
-            if abs(self.temperature - 1.0) >= 1e-4:
-                safe = np.clip(probs, 1e-7, 1.0)
-                scaled = np.log(safe) / float(self.temperature)
-                scaled -= np.max(scaled)
-                exp_s = np.exp(scaled)
-                probs = exp_s / np.sum(exp_s)
+            probs = smooth_uncalibrated_probs(
+                probs,
+                temperature=self.temperature,
+                prior_smoothing=0.0 if self.calibrated else self.prior_smoothing,
+            )
 
             order = np.argsort(probs)[::-1]
             top_idx = int(order[0])
@@ -302,12 +350,16 @@ class ExistingKerasDiseaseModel:
             for i in order[:3]
         ]
 
+        strong_threshold = 0.80 if self.calibrated else 0.85
+        min_margin = 0.12 if self.calibrated else 0.20
+        max_entropy = 0.50 if self.calibrated else 0.40
+
         if ood_rejected:
             pred_status = "Unknown condition"
             evidence_tier = "Insufficient or out-of-distribution evidence"
             expert_review = True
             final_cond = "unknown"
-        elif crop_mismatch or top_prob < 0.80 or margin < 0.12 or norm_entropy > 0.50:
+        elif crop_mismatch or top_prob < strong_threshold or margin < min_margin or norm_entropy > max_entropy:
             pred_status = "Low-confidence prediction"
             evidence_tier = "Moderate visual evidence"
             expert_review = True
@@ -332,6 +384,8 @@ class ExistingKerasDiseaseModel:
             "gradcam_overlay": gradcam_uri,
             "gradcam_available": gradcam_uri is not None,
             "calibrated": self.calibrated,
+            "provisional_smoothing": not self.calibrated,
+            "temperature": self.temperature,
             "device": str(self.device),
             "entropy": round(norm_entropy, 4),
             "margin": round(margin, 4),

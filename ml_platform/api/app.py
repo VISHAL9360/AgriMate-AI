@@ -638,6 +638,11 @@ def create_app(
                 "Served by existing trained 18-class MobileNetV2 Keras model (Apple, Banana, Bellpepper, Carrot, Cassava, Cherry) on PyTorch "
                 f"{out.get('device', hw['recommended_device'])}; crops outside these 6 produce types cannot be diagnosed by this model.",
             )
+            if not out.get("calibrated"):
+                limitations.insert(
+                    1,
+                    f"Provisional uncalibrated softmax softening (T={out.get('temperature', 1.5)}) is active because temperature.json is absent; treat confidence as uncalibrated triage.",
+                )
 
         return _reply(
             200,
