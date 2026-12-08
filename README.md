@@ -17,17 +17,11 @@
 
 ## About & Live Deployments
 
-> **GitHub "About" Section Metadata (Ready to Paste into Repository Settings):**
-> - **Description:** `AgriMate AI — Full-stack precision farming platform combining hierarchical PyTorch/Keras crop-disease vision, OOD calibration, weather-aware irrigation, ICAR-grounded RAG copilot, and 13-language voice assistance for Indian agriculture.`
-> - **Website (Live Frontend):** `https://agri-mate-ai.vercel.app/`
-> - **Backend API Endpoint:** `https://agrimate-backend-u7v9.onrender.com`
-> - **Topics:** `smart-farming` `precision-agriculture` `plant-disease-detection` `pytorch` `fastapi` `react` `express` `mongodb` `rag` `computer-vision` `out-of-distribution` `multilingual-ai`
-
 | Resource | Link / Entry Point | Notes |
 |---|---|---|
 | **Live Frontend (Vercel)** | [https://agri-mate-ai.vercel.app/](https://agri-mate-ai.vercel.app/) | React 19 + Vite 8 + Tailwind CSS + Three.js SPA ([`vercel.json`](agri/agrimate/vercel.json)) |
 | **Live Backend API (Render)** | [https://agrimate-backend-u7v9.onrender.com](https://agrimate-backend-u7v9.onrender.com) | Express 5 + Mongoose 8 Gateway (Health: [`/api/health`](https://agrimate-backend-u7v9.onrender.com/api/health)) |
-| **GitHub Repository** | [https://github.com/VISHAL9360/AgriMate-AI](https://github.com/VISHAL9360/AgriMate-AI) | Source repository (`Team InnovaTex` / Academic & Hackathon Build) |
+| **GitHub Repository** | [https://github.com/VISHAL9360/AgriMate-AI](https://github.com/VISHAL9360/AgriMate-AI) | Primary source repository (Academic / IIT Project Build) |
 | **Executive Project Write-Up** | [`WRITEUP.md`](WRITEUP.md) | Structured 12-section project write-up + engineering alignment addendum |
 
 ---
@@ -573,11 +567,3 @@ AgriMate-AI-main/
 ### 13.3 Core Software Frameworks, Methodologies & External APIs
 - **Deep Learning & Calibration Implementations:** PyTorch & Torchvision (`MobileNetV3`, `EfficientNet`, `ConvNeXt`, `ResNet50`, `ViT-B/16`), Keras 3 (`MobileNetV2`), Ultralytics YOLO, and post-hoc reliability modules implemented in [`ml_platform/calibration_ood.py`](ml_platform/calibration_ood.py) (Temperature Scaling, 10-bin ECE, Multi-class Brier Score, Energy Score, Penultimate Cosine Embedding Distance, Risk-Coverage Curves).
 - **Web, Tabular ML & Data Stack:** React 19, Vite 8, Tailwind CSS 3, Three.js / React Three Fiber, Express 5, Mongoose 8, FastAPI, Pydantic v2, Scikit-learn, XGBoost, LightGBM, Open-Meteo API, OpenWeatherMap API, MET Norway Locationforecast 2.0, Google Gemini API, Groq API.
-
----
-
-<div align="center">
-
-**Developed by Team InnovaTex** · Originally prototyped for *Bharat Academix CodeQuest 2026* and engineered into a full multi-tier research & production platform.
-
-</div>
